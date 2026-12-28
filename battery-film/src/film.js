@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { taper, boil, mesh, box, ball, pill, group, toon, matte, character, cat, cable, kidHair, oldHair, badge, ramp, ease, out, pop, mix, clamp } from './kit.js';
 
+await document.fonts.load('900 40px Inter'); // bundled, so every computer draws the same numbers
 const T = await (await fetch('../timeline.json')).json(), C = await (await fetch('../cuts.json')).json();
 const CUTS = C.cuts.map(([id, start], i) => ({ id, start, dur: (C.cuts[i + 1]?.[1] ?? C.end) - start }));
 const [W, H] = [1280, 720], Q = +(new URLSearchParams(location.search).get('q') ?? 1.5); // drawn on a 1280x720 layout, output at Q times that (1920x1080)

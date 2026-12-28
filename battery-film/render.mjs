@@ -4,11 +4,13 @@
 // --draft: quarter-size frames in out/draft, for checking movement quickly
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const root = import.meta.dirname, type = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+const root = import.meta.dirname, type = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const f = path.join(root, path.normalize(decodeURI(q.url.split('?')[0]))); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': type[path.extname(f)] ?? 'application/octet-stream' }); r.end(b); }); }).listen(0, '127.0.0.1');
 await new Promise(r => srv.once('listening', r));
 const draft = process.argv.includes('--draft'), dir = draft ? 'out/draft' : 'out/frames';
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// a Mac draws on its graphics chip; a server without one draws on the processor. --cpu forces the second way
+const gpu = process.platform === 'darwin' && !process.argv.includes('--cpu');
+const b = await chromium.launch(gpu ? { channel: 'chromium', args: ['--use-angle=metal', '--ignore-gpu-blocklist'] } : { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function open() {
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   p.on('pageerror', e => { console.error('PAGE', e.message); process.exit(1); }); p.on('console', m => m.type() === 'error' && console.error('LOG', m.text()));
@@ -19,8 +21,8 @@ fs.mkdirSync(dir, { recursive: true });
 const i = process.argv.indexOf('--still');
 if (i > 0) { const p = await open(); for (const t of process.argv[i + 1].split(',')) fs.writeFileSync(`out/still_${t}.jpg`, Buffer.from(await grab(p, +t), 'base64')); }
 else {
-  const pages = await Promise.all([open(), open(), open()]), [d, fps] = await pages[0].evaluate('[duration,fps]'), arg = (k, v) => process.argv.includes(k) ? +process.argv[process.argv.indexOf(k) + 1] : v, n = arg('--to', Math.round(d * fps)); let next = arg('--from', 0);
+  const began = Date.now(), pages = await Promise.all([open(), open(), open()]), [d, fps] = await pages[0].evaluate('[duration,fps]'), arg = (k, v) => process.argv.includes(k) ? +process.argv[process.argv.indexOf(k) + 1] : v, n = arg('--to', Math.round(d * fps)); let next = arg('--from', 0);
   await Promise.all(pages.map(async p => { while (next < n) { const f = next++; fs.writeFileSync(`${dir}/${String(f).padStart(5, '0')}.jpg`, Buffer.from(await grab(p, f / fps), 'base64')); } }));
-  console.log(n, 'frames');
+  console.log(n - arg('--from', 0), 'frames in', Math.round((Date.now() - began) / 1000), 's on', await pages[0].evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'unknown'; }));
 }
 await b.close(); srv.close();

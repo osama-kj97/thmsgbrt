@@ -3,6 +3,11 @@
 23 s test of an original story: "What if you ran on a battery, just like your phone?"
 Everything on screen is code (three.js). The picture is timed from the narration.
 
+    bash make.sh --test        # 2-second speed test (installs what is missing)
+    bash make.sh               # everything: sound, frames, out/film.mp4
+
+Or step by step:
+
     npm i                      # three; Playwright with Chromium must also be installed
     python vo.py               # narration -> audio/, timeline.json (pip install edge-tts)
     python mix.py              # music + effects -> out/mix.wav (needs numpy, ffmpeg)
