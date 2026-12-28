@@ -34,3 +34,8 @@ Every mistake found so far, turned into a rule. Check each shot at full size aga
 - Numbers fit inside the battery, including 100%.
 - What one person gains, the other loses (kid + Grandpa = 55%).
 - Sound effects use the same times as the picture.
+- Captions never cover a battery number or a face.
+- The hand, face or number a shot is about stays fully inside the frame, for the whole shot.
+- A number at the end of one shot matches the start of the next.
+- The picture does a thing when the narrator says it, not before.
+- A laugh is a wide open smile with raised eyes; a round mouth reads as a yawn.

@@ -26,8 +26,8 @@ if (at > 0) { // one still from every shot, at this fraction of it: --shots .6
   const p = await open(); for (const a of process.argv[process.argv.indexOf('--peek') + 1].split(',')) { const [id, u] = a.split(':'); fs.writeFileSync(`out/peek_${id}.jpg`, Buffer.from(await p.evaluate(([id, u]) => { peek(id, u); return document.querySelector('body > canvas').toDataURL('image/jpeg', .95).split(',')[1]; }, [id, +u]), 'base64')); }
 } else if (i > 0) { const p = await open(); for (const t of process.argv[i + 1].split(',')) fs.writeFileSync(`out/still_${t}.jpg`, Buffer.from(await grab(p, +t), 'base64')); }
 else {
-  const began = Date.now(), pages = await Promise.all([open(), open(), open()]), [d, fps] = await pages[0].evaluate('[duration,fps]'), arg = (k, v) => process.argv.includes(k) ? +process.argv[process.argv.indexOf(k) + 1] : v, n = arg('--to', Math.round(d * fps)); let next = arg('--from', 0);
-  await Promise.all(pages.map(async p => { while (next < n) { const f = next++; fs.writeFileSync(`${dir}/${String(f).padStart(5, '0')}.jpg`, Buffer.from(await grab(p, f / fps), 'base64')); } }));
+  const began = Date.now(), pages = await Promise.all([open(), open(), open()]), [d, fps] = await pages[0].evaluate('[duration,fps]'), arg = (k, v) => process.argv.includes(k) ? +process.argv[process.argv.indexOf(k) + 1] : v, n = arg('--to', Math.round(d * fps)); const step = arg('--step', 1); let next = arg('--from', 0);
+  await Promise.all(pages.map(async p => { while (next < n) { const f = next; next += step; fs.writeFileSync(`${dir}/${String(f).padStart(5, '0')}.jpg`, Buffer.from(await grab(p, f / fps), 'base64')); } }));
   console.log(n - arg('--from', 0), 'frames in', Math.round((Date.now() - began) / 1000), 's on', await pages[0].evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'unknown'; }));
 }
 await b.close(); srv.close();

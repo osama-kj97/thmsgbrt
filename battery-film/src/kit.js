@@ -110,7 +110,7 @@ function drawFace(c, f, style) {
     const open = Array.isArray(f.open) ? f.open[(s + 1) / 2] : f.open; // [left, right] for a wink
     const x = 256 + s * 92, y = 236, ry = 62 * Math.max(.06, open);
     if (open < .28) {
-      g.strokeStyle = line; g.lineWidth = 13; g.beginPath(); g.arc(x, y - 6, 38, .25 * Math.PI * .6, Math.PI * .87); g.stroke();
+      g.strokeStyle = line; g.lineWidth = 13; g.beginPath(); if (f.talk > .05 && f.mouth > .5) g.arc(x, y + 22, 40, Math.PI * 1.13, Math.PI * 1.87); else g.arc(x, y - 6, 38, .25 * Math.PI * .6, Math.PI * .87); g.stroke(); // laughing eyes curve up, resting eyes curve down
     } else {
       g.save(); g.beginPath(); g.ellipse(x, y, 44, ry, 0, 0, 7); g.fillStyle = '#fff'; g.fill();
       g.lineWidth = 11; g.strokeStyle = line; g.stroke(); g.clip();
@@ -125,7 +125,9 @@ function drawFace(c, f, style) {
   g.fillStyle = style.cheek; g.globalAlpha = .5;
   for (const s of [-1, 1]) { g.beginPath(); g.ellipse(256 + s * 158, 318, 34, 22, 0, 0, 7); g.fill(); }
   g.globalAlpha = 1; g.strokeStyle = line; g.lineWidth = 12;
-  if (f.talk > .05) {
+  if (f.talk > .05 && f.mouth > .5) { // a laugh: wide at the top, with a tongue
+    const w = 50, h = 26 + 48 * Math.min(1, f.talk); g.save(); g.beginPath(); g.moveTo(256 - w, 342); g.quadraticCurveTo(256, 356, 256 + w, 342); g.bezierCurveTo(256 + w, 342 + h * 1.25, 256 - w, 342 + h * 1.25, 256 - w, 342); g.closePath(); g.fillStyle = '#7a2436'; g.fill(); g.clip(); g.fillStyle = '#e8737a'; g.beginPath(); g.ellipse(256, 342 + h * 1.02, 34, h * .42, 0, 0, 7); g.fill(); g.restore(); g.beginPath(); g.moveTo(256 - w, 342); g.quadraticCurveTo(256, 356, 256 + w, 342); g.bezierCurveTo(256 + w, 342 + h * 1.25, 256 - w, 342 + h * 1.25, 256 - w, 342); g.closePath(); g.stroke();
+  } else if (f.talk > .05) {
     g.fillStyle = '#7a2436'; g.beginPath(); g.ellipse(256, 364, 30 + f.mouth * 8, 34 * f.talk, 0, 0, 7); g.fill(); g.stroke();
   } else {
     g.beginPath(); g.moveTo(212, 360 - f.mouth * 12); g.quadraticCurveTo(256, 360 + f.mouth * 38, 300, 360 - f.mouth * 12); g.stroke();

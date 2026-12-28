@@ -51,7 +51,7 @@ const SLOT = .85, LINE = new Map([[0, kid], [1, grandpa], [-1, neighbor], [-5, b
 const lineX = k => .6 + k * SLOT;
 function chain(t, squeeze = 0) { for (const [k, c] of LINE) { stand(c, lineX(k), .3); for (const i of [0, 1]) { c.arm(i, .04, .43 + squeeze * .03, .08); c.arms[i].fingers.visible = false; c.arms[i].hand.scale.setScalar(1.12 + squeeze * .14); } breathe(c, t + k); c.face({ mouth: .4, open: ((t * .7 + k * .37) % 1) < .05 ? 0 : 1 }); } }
 const frozen = c => c.face({ open: 1.05, mouth: 1, lift: .7, look: [.45, 0] });
-function perch(t, x, y, z) { pigeon.position.set(x, y, z); pigeon.rotation.set(0, .5, 0); pigeonHead.rotation.set(0, Math.floor(t * 2.3) % 2 ? .7 : -.5, 0); pigeonHead.position.y = .17 + Math.abs(Math.sin(t * 9)) * .012; wings.forEach(w => w.rotation.x = 0); }
+function perch(t, x, y, z) { pigeon.position.set(x, y, z); pigeon.rotation.set(0, .5, 0); pigeonHead.rotation.set(0, Math.floor(t * 2.3) % 2 ? .7 : -.5, 0); pigeonHead.position.y = .17 + Math.abs(Math.sin(t * 9)) * .012; wings.forEach((w, i) => w.rotation.x = (i ? 1 : -1) * 1.2); }
 function statue(t) { stand(busman, -3.65, .4, .15); busman.arm(0, 1.25, -.25, 1.15); busman.arm(1, .1, .1, .1); busman.head.rotation.set(.3, -.25, 0); busman.leg(1, .25, .1); busman.bat.set(0, .5); busman.face({ open: .8, look: [-.3, -.7], mouth: -.1 }); perch(t, -3.64, 2.09, .38); }
 
 /** One clear action per shot. t = seconds inside the shot, d = its length. The camera is locked unless the shot is about a push. */
@@ -85,13 +85,13 @@ const SHOTS = {
     if (shock > .5) for (const i of [0, 1]) kidBed.arm(i, .3, .8, .25);
     shoot(mix3([1.35, 1.75, .95], [.72, 1.55, .3], k), mix3([-1.1, 1.3, -.74], [-1.06, 1.22, -.74], k), 42);
   },
-  night(t) {
-    const pull = 1.0, br = Math.sin(t * 2.6), up = spring(t, .14, .35), drop = clamp((t - pull) / .2); inBed(0, br);
+  night(t, d) {
+    const pull = d - .78, br = Math.sin(t * 2.6), up = spring(t, .2, .4), drop = clamp((t - pull) / .2); inBed(0, br);
     kidBed.face({ open: 0, mouth: mix(.7, -.5, ramp(t, 1.2, 1.35)), brow: -.6 * ramp(t, 1.2, 1.35) }); kidBed.bat.set(9, t < pull ? .8 + .2 * Math.sin(t * 12) : .35);
     kidBed.body.rotation.z = wobble(t, pull) * .06;
-    const at = new THREE.Vector3(0, .27, .3).applyMatrix4((kidBed.root.updateMatrixWorld(true), kidBed.body.matrixWorld)), px = at.x + .2, turn = spring(t, .66, .25);
-    thief.head.position.set(-.62 - .1 * turn, mix(.42, .93, up) - drop * drop * .9 - .03 * antic(t, pull), .2); thief.head.rotation.set(.05, -1.0 * turn + (t < .66 ? Math.sin((t - .3) * 17) * .4 * clamp((t - .3) * 6) : 0), wobble(t, .66) * .08); thief.head.scale.setScalar(1.25); thiefBody.position.copy(thief.head.position); const muzzle = [thief.head.position.x - .24, thief.head.position.y - .07, thief.head.position.z + .15];
-    thief.eyes(blinkAt(t, .52) * 1); thief.ears.forEach((e, i) => e.rotation.x = wobble(t, .3 + i * .06) * .3);
+    const at = new THREE.Vector3(0, .27, .3).applyMatrix4((kidBed.root.updateMatrixWorld(true), kidBed.body.matrixWorld)), px = at.x + .2, turn = spring(t, pull - .36, .25);
+    thief.head.position.set(-.62 - .1 * turn, mix(.42, .93, up) - drop * drop * .9 - .03 * antic(t, pull), .2); thief.head.rotation.set(.05, -1.0 * turn + (t < pull - .36 ? Math.sin((t - .3) * 9) * .4 * clamp((t - .3) * 6) : 0), wobble(t, pull - .36) * .08); thief.head.scale.setScalar(1.25); thiefBody.position.copy(thief.head.position); const muzzle = [thief.head.position.x - .24, thief.head.position.y - .07, thief.head.position.z + .15];
+    thief.eyes(blinkAt(t, .7) * 1); thief.ears.forEach((e, i) => e.rotation.x = wobble(t, .3 + i * .06) * .3);
     const f = clamp((t - pull) / .24), plug = f ? [mix(px, -.35, f), at.y + .42 * Math.sin(f * Math.PI) - .8 * f * f, mix(at.z, .35, f)] : [px - .02 * turn, at.y + .01, at.z + .02];
     nightPlug.position.set(...plug); nightPlug.rotation.set(0, 0, -f * 5);
     nightCable.geometry.dispose(); const c = new THREE.CatmullRomCurve3([[plug[0] + .05, plug[1], plug[2]], mix3([-.9, 1.0, -.45], muzzle, clamp(turn)), mix3([-.4, .97, -.5], [muzzle[0] + .32, muzzle[1] - .16, muzzle[2] + .16], clamp(turn)), [.12, .45 - f * .3, .3], [.95, .2, -.9], [1.15, .42, -1.6]].map(p => new THREE.Vector3(...p)));
@@ -127,9 +127,9 @@ const SHOTS = {
     shoot([-6.55, 1.45, 2.35], [-7.25, 1.2, -2.0], 42);
   },
   wave(t) {
-    const { d: x } = kid.steps(holds(-1.35, .42, 12), 1.5 + t / .25, .5), up = spring(t, .24, .35), low = antic(t, .24, .18); kid.root.position.set(x, 0, .1); kid.root.rotation.y = Math.PI / 2 - .35; kid.body.rotation.x = .1;
+    const { d: x } = kid.steps(holds(-.95, .36, 12), 1.5 + t / .25, .5), up = spring(t, .24, .35), low = antic(t, .24, .18); kid.root.position.set(x, 0, .1); kid.root.rotation.y = Math.PI / 2 - .35; kid.body.rotation.x = .1;
     if (t > .08) kid.arm(0, .25 * up - .3 * low, mix(.1, 2.45 + Math.sin(t * 24) * .4, up), mix(.3, .1, up));
-    squash(kid, low * .05 - up * .02); kid.head.rotation.set(.05, .45 * up, -.1 * up); kid.hair.scale.y = 1 + wobble(t, .3) * .1; kid.bat.set(7);
+    squash(kid, low * .05 - up * .02); kid.head.rotation.set(.05, .12 * up, -.1 * up); kid.hair.scale.y = 1 + wobble(t, .3) * .1; kid.bat.set(7);
     kid.face({ open: mix(.7, 1.1, clamp(up)), look: [.6, 0], brow: -.2, mouth: mix(-.4, 1, clamp(up)), lift: up }); this.hello(t, 0);
     shoot([1.85, 1.7, 5.3], [.87, 1.22, -.2], 44);
   },
@@ -145,17 +145,17 @@ const SHOTS = {
     squash(kid, .05 * wobble(t, hit) + .03 * sag); kid.head.rotation.set(.34 * sag, .1, -.12 * (1 - sag) + .1 * sag); kid.hair.scale.y = 1 + wobble(t, hit) * .12 - wobble(t, .45) * .1;
     kid.face(t < hit + .04 ? { open: 1.1, mouth: 1, lift: 1, look: [.4, 0] } : { open: sag > .4 ? .42 : 1.3, look: [0, mix(-.2, -.9, clamp(sag))], brow: -.8, mouth: mix(-.2, -.8, clamp(sag)), talk: sag < .4 ? .5 : 0 });
     this.hello(t, -.1); cost.show('-4%', [.95, 2.02, .4], (t - hit) / 1.1, .75);
-    shoot([.95, 1.5, 3.7], [.72, 1.3, 0], 40);
+    shoot([.85, 1.5, 4.0], [.58, 1.15, 0], 40);
   },
   zero(t) {
-    statue(t); const land = spring(t, .1, .4); pigeon.position.y += (1 - clamp(t / .12)) * .5; wings.forEach((w, i) => w.rotation.x = (i ? 1 : -1) * (t < .14 ? Math.sin(t * 90) : 0)); busman.hair.scale.y = 1 - .06 * wobble(t, .12);
+    statue(t); const land = spring(t, .1, .4); pigeon.position.y += (1 - clamp(t / .12)) * .5; wings.forEach((w, i) => w.rotation.x = (i ? 1 : -1) * (t < .14 ? Math.sin(t * 90) : 1.2)); busman.hair.scale.y = 1 - .06 * wobble(t, .12);
     shoot([-3.05, 1.6, 4.0], [-3.55, 1.33, .4], 42);
   },
   tiptoe(t) {
-    statue(t); const n = 1.2 + t / .3, { d: x } = kid.steps(holds(.35, .24, 12), n, .1), look = spring(t, .1, .35) * (1 - ramp(t, .75, .95)), gulp = antic(t, 1.0, .3); kid.root.position.set(x, 0, .75); kid.root.rotation.y = Math.PI / 2 - .1; kid.body.position.y += .03; kid.body.rotation.x = .16;
+    statue(t); const n = 1.2 + t / .3, { d: x } = kid.steps(holds(.42, .11, 14), n, .1), look = spring(t, .1, .35) * (1 - ramp(t, .75, .95)), gulp = antic(t, 1.0, .3); kid.root.position.set(x, 0, .75); kid.root.rotation.y = Math.PI / 2 - .1; kid.body.position.y += .03; kid.body.rotation.x = .16;
     for (const i of [0, 1]) kid.arm(i, .5, .35, 1.5); kid.head.rotation.set(.05 - gulp * .12, -.95 * look, .06 * Math.sin(n * Math.PI)); squash(kid, gulp * .03); kid.bat.set(3, pulse(t));
     kid.face({ open: blinkAt(t, .95) * 1.2, look: [mix(.1, -.9, clamp(look)), 0], brow: -1, lift: .6, mouth: -.55, talk: gulp * .4 });
-    shoot([4.25, 1.6, 2.0], [.4, 1.12, .42], 32);
+    shoot([4.25, 1.6, 2.0], [.4, 1.02, .9], 33);
   },
   bench(t) {
     const reach = spring(t, .55, .4) * .72, turn = spring(t, .16, .4); onBench(t, reach, 3, 55); kid.arm(1, .35, .1, .55);
@@ -185,7 +185,7 @@ const SHOTS = {
     shoot([6.3, 1.5, 2.75], [6.48, 1.26, -.4], 40);
   },
   school(t) {
-    const n = 1 + t / .24, { d: q, y } = kid.steps([[.2, 0], [.5, 0], [.8, 0], [1.1, .16], [1.42, .32], [1.75, .48], [2.0, .48], [2.0, .48], [2.0, .48], [2.0, .48]].map(([d, y]) => ({ d, y })), n, .5), hit = .92; kid.root.position.set(.05, y, -3.1 - q); kid.root.rotation.y = Math.PI - .2;
+    const n = 1 + t / .24, { d: q, y } = kid.steps([[.2, 0], [.5, 0], [.8, 0], [1.1, .16], [1.42, .32], [1.75, .48], [2.0, .48], [2.0, .48], [2.0, .48], [2.0, .48]].map(([d, y]) => ({ d, y })), n, .5), hit = .46; kid.root.position.set(.05, y, -3.1 - q); kid.root.rotation.y = Math.PI - .2;
     kid.body.rotation.x = .12; kid.bat.set(t < hit ? 42 : 40); kid.hair.scale.y = 1 + .05 * Math.sin(n * Math.PI * 2); kid.head.rotation.set(.05, .3, 0); kid.face({}); schoolDoors.forEach((g, i) => g.rotation.y = (i ? 1 : -1) * 1.5 * spring(t, .5, .5));
     cost.show('-2%', [.75, y + 2.05, -3.0 - q], (t - hit) / .9, .85);
     shoot([1.5, 1.5, .9], [.1, 1.75, -5.2], 44);
@@ -194,7 +194,7 @@ const SHOTS = {
     stand(kid, .05, -5.0, .1, .48); schoolDoors.forEach((g, i) => g.rotation.y = (i ? 1 : -1) * 1.5); kid.bat.set(40); const limp = spring(t, .34, .5), sly = spring(t, .5, .3);
     kid.arm(0, 1.0, .5, 1.25 - .5 * limp); kid.arms[0].hand.rotation.x = -1.3 * limp + .5 * wobble(t, .36, 18, 3) + .12 * Math.sin(t * 14) * limp; kid.arms[0].hand.rotation.z = .3 * wobble(t, .4, 15, 3); // the hand goes soft as a noodle
     kid.head.rotation.set(.1, -.25 + .3 * sly, .12 * sly); kid.hair.scale.y = 1 + wobble(t, .5) * .08; kid.face({ open: mix(1, .55, clamp(sly)), look: [mix(-.7, .5, clamp(sly)), mix(-.5, 0, clamp(sly))], brow: mix(-.2, .9, clamp(sly)), mouth: mix(0, 1, clamp(sly)), lift: .3 * sly });
-    shoot([.15, 2.05, -1.75], [.02, 1.82, -5], 40);
+    shoot([.15, 2.05, -1.6], [.0, 1.68, -5], 40);
   },
   fives(t, d) {
     queue(); const a = .12, step = (d - .35) / 12, x = spot(0) - .35 + Math.max(0, (t - a) / step) * .85, n = clamp(Math.floor((t - a) / step + .15), 0, 12), run = kid.steps(holds(-6.6, .52, 40), 2 + (x + 5.7) / .52, .2);
@@ -213,22 +213,22 @@ const SHOTS = {
     squash(kid, .1 * low - .07 * up + .07 * land); for (const i of [0, 1]) { kid.arm(i, .1, mix(.3 + low * .3, 2.45 + Math.sin(t * 26) * .08, glee), .15); kid.leg(i, up * .5 * (i ? 1 : -.4), up * .9); }
     kid.bat.set(100, t < hit ? .6 : 1); hop(kid, t, hit, .5); kid.head.rotation.set(-.15 * glee, 0, .08 * Math.sin(t * 9)); kid.hair.scale.y = 1 + .22 * up - .15 * land; kid.face({ open: glee > .4 ? 0 : 1.2, mouth: 1, lift: 1, talk: glee > .4 ? .9 : 0 }); confetti(t, hit, x, 1.75, -.3);
     friends.forEach((c, i) => { stand(c, spot(i) - .4, -.75); c.bat.set(33 + (i * 17) % 41); c.head.rotation.set(.2, .3, 0); c.face({ open: .4, mouth: -.2 }); });
-    shoot([x + .3, 1.55, 3.7], [x, 1.42, 0], 42);
+    shoot([x + .3, 1.55, 4.0], [x, 1.3, 0], 42);
   },
   rundown(t) {
-    const n = 1 + t / .14, { d: q, y } = kid.steps([[0, .48], [.3, .48], [.6, .48], [.95, .32], [1.27, .16], [1.7, 0], [2.2, 0], [2.7, 0], [3.2, 0], [3.7, 0], [4.2, 0], [4.7, 0], [5.2, 0], [5.7, 0], [6.2, 0], [6.7, 0], [7.2, 0]].map(([d, y]) => ({ d, y })), n, .9), hit = .62, f = n % 1; kid.root.position.set(.1 - q * .1, y + Math.sin(f * Math.PI) * .1, -5.6 + q); kid.root.rotation.y = 0; schoolDoors.forEach((g, i) => g.rotation.y = (i ? 1 : -1) * (1.5 + .25 * wobble(t, .05, 20, 4)));
+    const n = 1 + t / .14, { d: q, y } = kid.steps([[0, .48], [.3, .48], [.6, .48], [.95, .32], [1.27, .16], [1.7, 0], [2.2, 0], [2.7, 0], [3.2, 0], [3.7, 0], [4.2, 0], [4.7, 0], [5.2, 0], [5.7, 0], [6.2, 0], [6.7, 0], [7.2, 0]].map(([d, y]) => ({ d, y })), n, .9), hit = .62, f = n % 1; kid.root.position.set(0, y + Math.sin(f * Math.PI) * .1, -5.6 + q); kid.root.rotation.y = 0; schoolDoors.forEach((g, i) => g.rotation.y = (i ? 1 : -1) * (1.5 + .25 * wobble(t, .05, 20, 4)));
     kid.body.rotation.x = .2; for (const i of [0, 1]) kid.arm(i, -.6, 1.15 + .25 * Math.sin(t * 20 + i), .1); kid.head.rotation.set(-.15, 0, .08 * Math.sin(n * Math.PI)); kid.hair.scale.set(1, 1 + .1 * Math.sin(f * Math.PI), 1.06); kid.bat.set(t < hit ? 100 : 98); hop(kid, t, hit); kid.face({ open: 0, mouth: 1, lift: 1, talk: .85 });
-    cost.show('-2%', [.55, y + 2.12, -5.3 + q], (t - hit) / .9, .8);
-    shoot([.2, 1.35, 1.9], [-.05, 1.35, -5], 46);
+    cost.show('-2%', [.95, 2.15, -4.0], (t - hit) / .9, .85);
+    shoot([.25, 1.4, 4.2], [0, 1.3, -5], 40);
   },
   stop(t, d) {
     const halt = .62, go = clamp(t / halt), x = mix(1.5, 4.45, go), n = 2 + (x - 1.5) / .42, see = spring(t, halt + .12, .35), sad = spring(t, halt + .5, .5); if (t < halt) { kid.steps(holds(1.1, .42, 16), n, .9); kid.root.position.set(x, Math.sin(n % 1 * Math.PI) * .07, .35); } else stand(kid, x + .12 * (1 - out((t - halt) / .3)) - .06, .35);
     kid.root.rotation.y = Math.PI / 2 - .55; kid.body.rotation.x = t < halt ? .22 : -.18 * wobble(t, halt, 14, 5) + .06 * sad; squash(kid, .05 * wobble(t, halt) + .02 * sad); kid.bat.set(98); kid.hair.scale.y = 1 + wobble(t, halt) * .16;
     kid.head.rotation.set(.04 * sad, .12 * see, 0); kid.face(t < halt ? { open: 0, mouth: 1, lift: 1, talk: .8 } : { open: blinkAt(t, halt + .4) * 1.2, look: [.8, 0], mouth: mix(.8, -.7, clamp(sad)), lift: see, brow: -.9 * sad, talk: see > .4 && sad < .3 ? .4 : 0 });
-    shoot([5.85, 1.6, 3.55], [4.3, 1.28, .1], 40);
+    shoot([5.85, 1.6, 3.55], [4.3, 1.2, .1], 40);
   },
   waves(t, d) {
-    onBench(t, 0, 98, 111); kid.root.visible = false; const seg = d / 3, i = Math.min(2, Math.floor(t / seg)), u = t - i * seg, up = spring(u, .12, .3) * (1 - ramp(u, seg - .28, seg - .06)), hit = .5, p = 13 - 4 * (i + (u > hit ? 1 : 0)), weak = i / 2;
+    onBench(t, 0, 98, 111); kid.root.visible = false; const seg = d / 3, i = Math.min(2, Math.floor(t / seg)), u = t - i * seg, up = spring(u, .12, .3) * (1 - ramp(u, seg - .28, seg - .06)), hit = .92, p = 13 - 4 * (i + (u > hit ? 1 : 0)), weak = i / 2;
     grandpa.arm(1, .15, mix(.1, 2.35 + Math.sin(u * (20 - i * 5)) * .32, up * (1 - .18 * weak)), .2); grandpa.arm(0, .5, .1, .8); grandpa.bat.set(p, p < 5 ? pulse(t) : 1); grandpa.bat.root.scale.setScalar(u > hit ? 1 + .35 * (1 - out((u - hit) / .3)) : 1);
     grandpa.body.rotation.x = .05 + .1 * weak; squash(grandpa, .02 * i); grandpa.head.rotation.set(.04 * i, mix(-.5, .5, clamp(u / seg)), .05 * i); grandpa.face({ open: blinkAt(u, seg - .2) * (1 - .25 * weak), look: [mix(-.9, .9, clamp(u / seg)), 0], mouth: 1, lift: .8 - .5 * weak, talk: u > .15 && u < .6 ? chatter(t) * .6 : 0 });
     const w = [neighbor, friends[3], friends[4]][i], x = mix(4.6, 8.8, clamp(u / seg)), q = w.steps(holds(4.2, .5, 14), 1 + (x - 4.2) / .5 - .4, .5); w.root.visible = true; w.root.position.set(x, 0, .95); w.root.rotation.y = Math.PI / 2; w.arm(1, .1, 2.3 + Math.sin(t * 22) * .3, .1); w.head.rotation.set(0, .5, 0); w.bat.set(60); w.face({ mouth: 1, lift: .6 });
@@ -236,13 +236,13 @@ const SHOTS = {
     shoot([6.65, 1.75, 4.5], [6.62, 1.35, -.4], 38);
   },
   one(t) {
-    onBench(t, 0, 98, 99); kid.root.visible = false; const nod = Math.sin(t * 1.6) * .05; grandpa.arm(0, .3, .08, .4); grandpa.arm(1, .3, .08, .4); grandpa.bat.set(1, .55 + .45 * Math.cos(t * 9)); grandpa.body.rotation.x = .16; squash(grandpa, .05); grandpa.head.rotation.set(.1 + nod, -.12, -.12 - nod);
-    grandpa.face({ open: blinkAt(t, .55) * .42, look: [-.2, -.2], mouth: .5, brow: -.6 }); const k = ease(t / 1.2); shoot(mix3([6.7, 1.45, 2.9], [6.68, 1.4, 2.4], k), mix3([6.62, 1.22, -.4], [6.62, 1.18, -.4], k), 38);
+    onBench(t, 0, 98, 99); kid.root.visible = false; const nod = Math.sin(t * 1.6) * .05; grandpa.arm(0, .3, .08, .4); grandpa.arm(1, .3, .08, .4); grandpa.bat.set(1, .72 + .28 * Math.cos(t * 9)); grandpa.body.rotation.x = .16; squash(grandpa, .05); grandpa.head.rotation.set(.1 + nod, -.12, -.12 - nod);
+    grandpa.face({ open: blinkAt(t, .55) * .42, look: [-.2, -.2], mouth: .5, brow: -.6 }); const k = ease(t / 1.2); shoot(mix3([6.7, 1.45, 2.9], [6.68, 1.4, 2.4], k), mix3([6.62, 1.1, -.4], [6.62, 1.08, -.4], k), 38);
   },
   guilt(t) {
     onBench(t, 0, 98, 99); grandpa.body.rotation.x = .16; grandpa.head.rotation.set(.1, -.3, -.1); grandpa.face({ open: .42, look: [-.6, 0], mouth: .5, brow: -.6 }); const down = spring(t, .15, .4), droop = spring(t, 1.5, .7);
     stand(kid, 5.35, .75, .12); kid.bat.set(98); kid.bat.root.scale.setScalar(1 + .12 * Math.exp(-Math.pow((t - .6) / .2, 2))); kid.head.rotation.set(.42 * down, 0, .06 * droop); kid.body.rotation.x = .1 * droop; squash(kid, .03 * droop); kid.arm(0, .7 * down * (1 - droop), .25, 1.35 * down * (1 - droop) + .1); kid.arm(1, .05, .08, .15);
-    kid.face({ open: blinkAt(t, .9, 2.1) * .95, look: [0, -.95], brow: -.9, mouth: mix(-.2, -.8, clamp(droop)), lift: .4 }); shoot([5.65, 1.55, 4.0], [5.55, 1.25, .2], 38);
+    kid.face({ open: blinkAt(t, .9, 2.1) * .95, look: [0, -.95], brow: -.9, mouth: mix(-.2, -.8, clamp(droop)), lift: .4 }); shoot([5.65, 1.55, 4.1], [5.55, 1.03, .2], 38);
   },
   refuse(t) {
     onBench(t, spring(t, .05, .35), 98, 99, -1); const no = Math.sin(clamp((t - .35) / 1.1) * Math.PI * 4) * .28 * (t > .35 && t < 1.45 ? 1 : 0); kid.body.rotation.x = .05; kid.body.rotation.z = -.05; kid.head.rotation.set(.02, .5, -.04); kid.face({ open: blinkAt(t, 1.0) * 1.15, look: [.8, -.1], brow: -1, lift: .6, mouth: -.6, talk: t < .35 ? .4 : 0 });
@@ -274,30 +274,30 @@ const SHOTS = {
   empty(t) {
     queue(); friends.forEach((c, i) => { c.bat.set(38 + (i * 17) % 41); const j = Math.abs(Math.sin(t * 7 + i)); c.root.position.y = j * .07; c.head.rotation.y = -.4; c.face({ mouth: 1, lift: .6, open: 1.05, look: [-.6, 0] }); }); const x = -5.65, out3 = spring(t, .45, .5); stand(kid, x, .2, .15);
     const n = t < .12 ? 8 : 3; kid.bat.set(n, t < .12 ? 1 : pulse(t)); hop(kid, t, .12, .4); squash(kid, .03 * out3 + .04 * wobble(t, .5)); kid.body.rotation.x = .1 * out3; kid.head.rotation.set(.08 * out3, .1, .08 * out3); kid.arm(0, .05, .1, .1); kid.arm(1, .05, mix(.6, .1, out3), .1); kid.face({ open: blinkAt(t, .9) * mix(1, .6, clamp(out3)), look: [.2, -.1], mouth: .9, brow: -.4, lift: .3, talk: t > .5 && t < .8 ? .35 : 0 });
-    shoot([x + .45, 1.55, 3.6], [x + .2, 1.3, 0], 40);
+    shoot([x + .45, 1.55, 3.7], [x + .2, 1.18, 0], 40);
   },
   dusk(t) {
-    const { d: x } = kid.steps(holds(-1.0, .2, 14), 1 + t / .36, .15); kid.root.position.set(x, 0, .1); kid.root.rotation.y = Math.PI / 2 - .35; kid.body.rotation.x = .24; for (const i of [0, 1]) kid.arm(i, .12, .06, .1); kid.head.rotation.set(.3 - .35 * spring(t, 1.5, .4), .4 * spring(t, 1.5, .4), .04 * Math.sin(t * 5)); kid.bat.set(3, pulse(t)); kid.face({ open: blinkAt(t, .8) * mix(.42, 1, ramp(t, 1.5, 1.8)), look: [.4, -.4 + .5 * ramp(t, 1.5, 1.8)], brow: -.5, mouth: -.1 });
+    const { d: x } = kid.steps(holds(-.45, .13, 18), 1 + t / .36, .15); kid.root.position.set(x, 0, .1); kid.root.rotation.y = Math.PI / 2 - .35; kid.body.rotation.x = .24; for (const i of [0, 1]) kid.arm(i, .12, .06, .1); kid.head.rotation.set(.3 - .35 * spring(t, 1.5, .4), .4 * spring(t, 1.5, .4), .04 * Math.sin(t * 5)); kid.bat.set(3, pulse(t)); kid.face({ open: blinkAt(t, .8) * mix(.42, 1, ramp(t, 1.5, 1.8)), look: [.4, -.4 + .5 * ramp(t, 1.5, 1.8)], brow: -.5, mouth: -.1 });
     if (t > 1.15) this.hello(t, -.05); else { stand(neighbor, 1.7, -1.95, .3, -.02); neighbor.face({ look: [-.2, 0], mouth: .3 }); neighbor.head.rotation.y = mix(.4, -.3, ramp(t, .7, 1.1)); }
     shoot([1.85, 1.7, 5.3], [.87, 1.22, -.2], 44);
   },
   look3(t) {
     const up = spring(t, .72, .4); stand(kid, .55, .1, .2); kid.bat.set(3, pulse(t)); kid.bat.root.scale.setScalar(1 + .15 * Math.exp(-Math.pow((t - .35) / .15, 2))); kid.body.rotation.x = .1 - .05 * up; kid.head.rotation.set(.38 - .4 * up, .12 * up, 0); breathe(kid, t);
-    kid.face({ open: blinkAt(t, .62) * 1, look: [.5 * up, mix(-.95, .1, clamp(up))], brow: -.7 + .4 * up, mouth: mix(-.4, .15, clamp(up)), lift: .5 * up }); this.hello(t, -.1); neighbor.root.position.x = 1.55; shoot([.95, 1.5, 3.7], [.72, 1.3, 0], 40);
+    kid.face({ open: blinkAt(t, .62) * 1, look: [.5 * up, mix(-.95, .1, clamp(up))], brow: -.7 + .4 * up, mouth: mix(-.4, .15, clamp(up)), lift: .5 * up }); this.hello(t, -.1); neighbor.root.position.x = 1.5; shoot([.7, 1.5, 4.15], [.5, 1.2, 0], 40);
   },
   waveback(t, d) {
     const go = .1, up = spring(t, go, .5), off = go + .62, zero = t > off; stand(kid, .55, .1, .2); const low = antic(t, go, .1), s = Math.min(t, off); // at zero, everything about him stops, smile and all
-    kid.arm(0, .15, mix(.1, 2.45 + Math.sin((s - go) * 17) * .3, up), .15); kid.arm(1, .05, .12, .15); kid.head.rotation.set(-.02, .12, -.1 * up); kid.hair.scale.y = zero ? 1 : 1 + wobble(t, .2) * .08; squash(kid, .04 * low);
+    kid.arm(0, .15, mix(.1, 2.6 + Math.sin((s - go) * 17) * .3, up), .15); kid.arm(1, .05, .12, .15); kid.head.rotation.set(-.02, .12, -.1 * up); kid.hair.scale.y = zero ? 1 : 1 + wobble(t, .2) * .08; squash(kid, .04 * low);
     kid.bat.set(zero ? 0 : 3, zero ? (t < off + .5 ? pulse(t - off, 30) : .4) : pulse(t)); hop(kid, t, off, .4); kid.face(zero ? { open: 1.05, mouth: 1, lift: .7, look: [.45, 0] } : { open: 1.05, mouth: mix(.1, 1, clamp(up)), lift: .7 * up, look: [.45, 0], brow: -.2 }); if (zero) frozen(kid);
-    const see = ramp(t, off + .35, off + .7); stand(neighbor, 1.55, -1.95, -.1, -.02); neighbor.arm(1, .1, mix(2.35 + Math.sin(t * 22) * .45 * (1 - see), .3, ramp(t, off + .8, off + 1.3)), .15); neighbor.head.rotation.set(.06 * see, -.2, 0); neighbor.face({ open: 1.1 + .15 * see, look: [-.5, -.1], mouth: mix(1, -.6, see), brow: -.9 * see, lift: 1 });
-    const k = ease((t - off) / 2.4); shoot(mix3([.95, 1.5, 3.7], [.72, 1.55, 2.95], k), mix3([.72, 1.3, 0], [.56, 1.38, 0], k), 40);
+    const see = ramp(t, off + .35, off + .7); stand(neighbor, 1.5, -1.95, -.1, -.02); neighbor.arm(1, .1, mix(2.35 + Math.sin(t * 22) * .45 * (1 - see), .3, ramp(t, off + .8, off + 1.3)), .15); neighbor.head.rotation.set(.06 * see, -.2, 0); neighbor.face({ open: 1.1 + .15 * see, look: [-.5, -.1], mouth: mix(1, -.6, see), brow: -.9 * see, lift: 1 });
+    const k = ease((t - off) / 2.4); shoot(mix3([.7, 1.5, 4.15], [.52, 1.55, 3.5], k), mix3([.5, 1.2, 0], [.42, 1.27, 0], k), 40);
   },
   /** he stands where he stopped, one hand still up */
-  stuck() { stand(kid, .6, .3, .0); kid.arm(0, .15, 2.35, .15); kid.arm(1, .05, .12, .15); kid.head.rotation.set(-.02, .1, -.1); kid.bat.set(0, .4); frozen(kid); },
+  stuck() { stand(kid, .6, .3, .0); kid.arm(0, .15, 2.6 + Math.sin(.62 * 17) * .3, .15); kid.arm(1, .05, .12, .15); kid.head.rotation.set(-.02, .1, -.1); kid.bat.set(0, .4); frozen(kid); },
   hand1(t) {
     this.stuck(); const k = out(t / .55), take = spring(t, .6, .4), x = mix(2.7, 1.5, k); if (t < .6) grandpa.steps(holds(-3, .3, 20), 3 + (2.7 - x) / .3, .3); else stand(grandpa, x, .3, 0); grandpa.root.position.set(x, 0, .3); grandpa.root.rotation.y = mix(-1.2, -.25, k); grandpa.bat.set(36);
     kid.arm(1, .05, mix(.12, .45, take), .1); grandpa.arm(0, .05, mix(.2, .5, take), .1); grandpa.head.rotation.set(.06, -.5, -.05); grandpa.face({ open: blinkAt(t, .5), look: [-.8, 0], mouth: .4, brow: -.8, lift: .4 }); if (take > .5) kid.arms[1].fingers.visible = false;
-    shoot([1.35, 1.6, 4.35], [1.05, 1.28, .2], 38);
+    shoot([1.05, 1.6, 4.9], [.85, 1.22, .2], 38);
   },
   hand2(t) {
     this.stuck(); stand(grandpa, 1.45, .3); grandpa.arm(0, .04, .43, .08); kid.arm(1, .04, .43, .08); grandpa.bat.set(36); grandpa.face({ look: [-.7, 0], mouth: .5, brow: -.4 }); const k = out(t / .5), take = spring(t, .5, .35), x = mix(-1.5, -.25, k); if (t < .5) neighbor.steps(holds(-3, .3, 20), 3 + (x + 1.5) / .3, .3); else stand(neighbor, x, .3); neighbor.root.position.set(x, 0, .3); neighbor.root.rotation.y = mix(1.2, .15, k); neighbor.bat.set(80);
@@ -311,28 +311,28 @@ const SHOTS = {
   /** badges in the line: e 0 = each their own, 1 = all even */
   levels(e) { for (const [k, c] of LINE) { const own = c === kid || c === busman ? 0 : c === grandpa ? 36 : c === neighbor ? 80 : 22 + (k * k * 7) % 13; c.bat.set(mix(own, 28, e)); } },
   pulse(t, d) {
-    const p = mix(-7.6, .15, ramp(t, .12, d - .25)), sq = spring(t, .1, .3); chain(t, sq); for (const [k, c] of LINE) { const e = k <= p ? 1 : 0, near = Math.exp(-Math.pow((k - p) / .55, 2)); const own = c === kid || c === busman ? 0 : c === grandpa ? 36 : c === neighbor ? 80 : 22 + (k * k * 7) % 13; c.bat.set(mix(own, 28, e), 1); c.bat.root.scale.setScalar(1 + .4 * near); squash(c, -.05 * near); c.head.rotation.x = -.12 * near; c.face({ mouth: e ? 1 : .3, lift: near + e * .4, open: 1.05 }); }
+    const p = mix(-7.6, .15, ramp(t, .12, d - .25)), sq = spring(t, .1, .3); chain(t, sq); for (const [k, c] of LINE) { const e = k <= p && k !== 0 ? 1 : 0, near = Math.exp(-Math.pow((k - p) / .55, 2)); const own = c === kid || c === busman ? 0 : c === grandpa ? 36 : c === neighbor ? 80 : 22 + (k * k * 7) % 13; c.bat.set(mix(own, 28, e), 1); c.bat.root.scale.setScalar(1 + .4 * near); squash(c, -.05 * near); c.head.rotation.x = -.12 * near; c.face({ mouth: e ? 1 : .3, lift: near + e * .4, open: 1.05 }); }
     const bp = -5; if (p < bp) { busman.face({ open: .8, look: [-.3, -.7], mouth: -.1 }); busman.head.rotation.set(.2, 0, 0); perch(t, lineX(bp), 2.09, .28); } else { const f = t - .5; busman.face({ open: 1.3, mouth: .2, lift: 1, talk: .7 }); pigeon.position.set(lineX(bp) + f * 1.2, 2.25 + f * 2.2, .5 + f * .8); wings.forEach((w, i) => w.rotation.x = (i ? 1 : -1) * Math.sin(t * 60) * 1.1); } if (p < 0) frozen(kid);
     beads.forEach((m, i) => { street.add(m); m.visible = true; const q = lineX(p - i * .13); m.position.set(q, .56 + Math.abs(Math.sin((p - i * .13) * Math.PI)) * .1, .42); m.scale.setScalar(2.2 - i * .3); });
     const x = lineX(Math.max(p, -6.2)) + .1; shoot([x + .9, 1.6, 4.5], [x + .25, 1.22, .2], 40);
   },
   even(t, d) {
     const at = .22, w = spring(t, at, .4), wide = ease((t - 1.15) / .55), cheer = spring(t, 1.55, .45); chain(t, 1); this.levels(1); kid.bat.set(28 * ramp(t, .02, .4)); hop(kid, t, .3, .5);
-    for (const [k, c] of LINE) { const j = Math.max(0, Math.sin((t - 1.55 - Math.abs(k) * .05) * 9)) * cheer * .16 * (t < 2.9 ? 1 : 0); c.root.position.y = j; for (const i of [0, 1]) c.arm(i, .05, mix(.46, 2.72, cheer), .08); c.face({ mouth: 1, lift: .6 + .4 * cheer, open: cheer > .5 ? 0 : 1.05, talk: cheer > .5 ? .75 : 0 }); }
+    for (const [k, c] of LINE) { const j = Math.max(0, Math.sin((t - 1.55 - Math.abs(k) * .05) * 9)) * cheer * .3 * (t < 3.05 ? 1 : 0); c.root.position.y = j; for (const i of [0, 1]) c.arm(i, .05, mix(.46, .5 - j * .4, cheer), .08); c.face({ mouth: 1, lift: .6 + .4 * cheer, open: cheer > .5 && (t * 1.3 + k * .37) % 1 < .6 ? 0 : 1.05, talk: cheer > .5 ? .75 : 0 }); }
     if (cheer < .3) kid.face(t < at ? { open: 1.05, mouth: 1, lift: .7, look: [.45, 0] } : { open: blinkAt(t, at, at + .25) * 1.2, look: [mix(.45, -.6 * Math.sin((t - at) * 5), clamp(w)), 0], mouth: t < at + .4 ? .1 : 1, lift: 1, talk: t < at + .45 ? .6 : 0 }); squash(kid, -.06 * wobble(t, at)); kid.hair.scale.y = 1 + .16 * wobble(t, at); if (cheer < .3) { kid.head.rotation.y = .35 * Math.sin((t - at) * 5) * clamp(w) * (1 - wide); grandpa.face({ look: [-.8, 0], mouth: 1, lift: .6 }); neighbor.face({ look: [.8, 0], mouth: 1, lift: .6 }); grandpa.head.rotation.y = -.4; neighbor.head.rotation.y = .4; }
-    shoot(mix3([.75, 1.55, 3.5], [.9, 2.3, 8.0], wide), mix3([.62, 1.3, .2], [.6, 1.55, 0], wide), 40);
+    shoot(mix3([.75, 1.55, 3.5], [.85, 2.05, 6.7], wide), mix3([.62, 1.3, .2], [.6, 1.32, 0], wide), 40);
   },
   newcharger(t) {
-    const br = Math.sin(t * 2.6); inBed(0, br); kidBed.bat.set(28 + Math.floor(t * 1.4), .85 + .15 * Math.sin(t * 7)); kidBed.face({ open: 0, mouth: 1, talk: Math.max(0, br) * .25 }); kidBed.head.rotation.x = .1 + br * .02; for (const i of [0, 1]) kidBed.arm(i, .3, -.32, 2.0); // both hands around the cable
+    const br = Math.sin(t * 2.6); inBed(0, br); kidBed.bat.set(28 + Math.floor(t * 1.4), .85 + .15 * Math.sin(t * 7)); kidBed.face({ open: 0, mouth: .5, talk: Math.max(0, br) * .3 }); kidBed.head.rotation.x = .1 + br * .02; for (const i of [0, 1]) kidBed.arm(i, .5, -.3, 2.25); // both hands around the cable
     this.cord(0); shoot([-.75, 2.4, 2.5], [-1.5, .82, -.3], 42);
   },
   /** the charger cable, from the wall into the kid's fists */
   cord(tug) {
-    kidBed.root.updateMatrixWorld(true); const h = new THREE.Vector3(0, .36, .36).applyMatrix4(kidBed.body.matrixWorld), b = new THREE.Vector3(0, .27, .29).applyMatrix4(kidBed.body.matrixWorld); nightPlug.visible = true; nightPlug.position.copy(b).add(new THREE.Vector3(.2, .0, .02)); nightPlug.rotation.set(0, 0, 0);
+    kidBed.root.updateMatrixWorld(true); const h = new THREE.Vector3(0, .5, .34).applyMatrix4(kidBed.body.matrixWorld), b = new THREE.Vector3(0, .27, .29).applyMatrix4(kidBed.body.matrixWorld); nightPlug.visible = true; nightPlug.position.copy(b).add(new THREE.Vector3(.2, .0, .02)); nightPlug.rotation.set(0, 0, 0);
     const c = new THREE.CatmullRomCurve3([[b.x + .24, b.y, b.z + .02], [b.x + .3, h.y + .12, h.z], [h.x + .02, h.y + .08, h.z + .05], [h.x + .3, h.y - .05, h.z + .24], [-.7, .92, -.35], [-.2, .9 + tug * .1, -.25 + tug * .2], [.12, .4, .1], [.9, .04, -.7], [1.15, .42, -1.6]].map(p => new THREE.Vector3(...p))); holdCable.visible = true; holdCable.geometry.dispose(); holdCable.geometry = new THREE.TubeGeometry(c, 90, .018, 10); holdCable.children[0].geometry = holdCable.geometry;
   },
   eyes(t, d) {
-    inBed(0, Math.sin(t * 2.6)); kidBed.bat.set(30, .8); kidBed.face({ open: 0, mouth: .8 }); for (const i of [0, 1]) kidBed.arm(i, .3, -.32, 2.0); this.cord(0); const up = spring(t, .35, .6), slide = spring(t, 1.25, .35);
+    inBed(0, Math.sin(t * 2.6)); kidBed.bat.set(30, .8); kidBed.face({ open: 0, mouth: .8 }); for (const i of [0, 1]) kidBed.arm(i, .5, -.3, 2.25); this.cord(0); const up = spring(t, .35, .6), slide = spring(t, 1.25, .35);
     thief.root.visible = true; thief.head.position.set(-.62, mix(.35, .84, up), .24); thief.head.rotation.set(0, mix(.15, -.75, slide), 0); thief.head.scale.setScalar(1.25); thiefBody.position.copy(thief.head.position); thief.eyes(t < .3 ? 0 : blinkAt(t, .95) * mix(1.1, .6, clamp(slide))); thief.ears.forEach((e, i) => e.rotation.x = wobble(t, .5 + i * .06) * .3);
     shoot([-.6, 1.8, 3.35], [-.98, .86, -.1], 44);
   },
@@ -375,6 +375,7 @@ const FLAT = {
 
 // ---------- captions: three or so words at a time, the spoken one lit ----------
 const CAPS = T.lines.flatMap(l => { const o = []; let c = []; l.words.forEach((w, i) => { c.push(w); const chars = c.reduce((n, q) => n + q[0].length + 1, 0), next = l.words[i + 1]; if (/[.,!?]$/.test(w[0]) || c.length === 4 || !next || chars + next[0].length > 17) { o.push(c); c = []; } }); return o.map((c, i) => ({ words: c, from: c[0][1] - .04, to: o[i + 1] ? o[i + 1][0][1] - .04 : Math.max(l.end, c.at(-1)[2]) + .22 })); });
+for (const { start } of CUTS) for (const c of CAPS) { if (Math.abs(c.from - start) < .12) c.from = start; if (Math.abs(c.to - start) < .12) c.to = start; } // a cut and its caption change on the same frame
 const CAP_Y = { hundred: 960, rule: 980 };
 function caption(t, id) {
   const c = CAPS.find(c => t >= c.from && t < c.to); if (!c) return; const g = pen, s = .86 + .14 * pop((t - c.from) / .22), y = CAP_Y[id] ?? 1022; g.save(); g.translate(W / 2, y); g.scale(s, s); g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round';
@@ -395,7 +396,7 @@ window.seek = t => {
     for (const m of [catCable, catPlug, noodle, stump, gulpBall, glow, cost.s, bubble, nightCable, nightPlug, holdCable, thief.root, ring, ...sparks, ...beads, ...burst]) m.visible = false;
     for (const c of everyone) { c.root.visible = false; c.root.rotation.set(0, 0, 0); c.root.scale.set(1, 1, 1); c.body.rotation.set(0, 0, 0); c.body.scale.set(1, 1, 1); c.head.rotation.set(0, 0, 0); c.hair.scale.set(1, 1, 1); c.bat.root.scale.set(1, 1, 1); c.arms.forEach(a => { a.hand.scale.set(1, 1, 1); a.hand.rotation.set(0, 0, 0); a.fingers.visible = true; }); }
     kidBed.root.visible = true; if (set !== room) { set.add(kid.root); set.add(cost.s); } for (const c of friends) (set === hall ? hall : street).add(c.root); beads.forEach(m => { room.add(m); m.scale.setScalar(1); });
-    kid.root.visible = set !== room && !['zero', 'waves', 'one'].includes(id); grandpa.root.visible = BENCH.has(id) || LINED.has(id) || id === 'hand1' || id === 'hand2'; busman.root.visible = pigeon.visible = LINED.has(id) || ['zero', 'tiptoe'].includes(id); neighbor.root.visible = LINED.has(id) || ['wave', 'four', 'dusk', 'look3', 'waveback', 'hand2'].includes(id); friends.forEach(c => c.root.visible = set === hall || LINED.has(id));
+    kid.root.visible = set !== room && !['zero', 'waves', 'one', 'yawns', 'cast'].includes(id); grandpa.root.visible = BENCH.has(id) || LINED.has(id) || id === 'hand1' || id === 'hand2'; busman.root.visible = pigeon.visible = LINED.has(id) || ['zero', 'tiptoe'].includes(id); neighbor.root.visible = LINED.has(id) || ['wave', 'four', 'dusk', 'look3', 'waveback', 'hand2'].includes(id); friends.forEach(c => c.root.visible = set === hall || LINED.has(id));
     neighbor.bat.set(id === 'wave' || id === 'four' ? 88 : 84); phone.position.set(.12, .6, .06); phone.rotation.set(-.12, .3, 0); homeDoor.rotation.y = 0; schoolDoors.forEach(g => g.rotation.y = 0); kitty.eyes(0); thief.eyes(1);
     const dark = DARK.has(id); kitty.root.visible = id === 'ate'; if (id === 'night') for (const m of [nightCable, nightPlug, thief.root]) m.visible = true;
     sunR.intensity = dark ? 1.25 : 3.1; sunR.color.set(dark ? 0xb4c8ff : 0xffd9a0); sunR.fill.intensity = dark ? .3 : .75; sunR.fill.color.set(dark ? 0x9ab4ff : 0xffe2c4); sunR.sky.intensity = dark ? 1 : 1.35; sunR.sky.color.set(dark ? 0x93a6f0 : 0xb9cdf5); sunR.sky.groundColor.set(dark ? 0x46457e : 0x7a4a3a); pane.material.map = dark ? midnight : morning; phoneScreen.material.map = dark ? phoneNight : phoneDay; shade.material.emissiveIntensity = dark ? 0 : .5;

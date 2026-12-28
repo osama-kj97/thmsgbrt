@@ -1,8 +1,8 @@
 # السيناريو: ماذا لو كنت تعمل ببطارية؟
 
-الطول المقاس بصوت الراوي: **78 ثانية**. اللقطات: **44**. كل الأرقام محسوبة.
+الطول المقاس بصوت الراوي: **80 ثانية**. اللقطات: **44**. كل الأرقام محسوبة.
 
-## 1. الخطّاف (0:00.1 – 0:09.9)
+## 1. الخطّاف (0:00.1 – 0:10.4)
 
 **0:00.1** What if you ran on a battery, just like your phone?  
 ماذا لو كنتَ تعمل ببطارية، تمامًا مثل هاتفك؟
@@ -27,9 +27,9 @@
 - لقطة 6: ليل، 00:00. راس القطة يطلع من طرف السرير وتسحب السلك
 - لقطة 7: الصباح: القطة على **100%**، تشفط آخر السلك مثل السباغيتي، وتبلع
 
-## 2. القاعدة (0:09.9 – 0:17.5)
+## 2. القاعدة (0:10.4 – 0:18.3)
 
-**0:09.9** Now everything costs you. Stairs, two percent. Waving at the neighbor, four.  
+**0:10.4** Now everything costs you. Stairs, two percent. Waving at the neighbor, four.  
 الآن، كل شيء له ثمن. الدَّرَج، اثنان بالمئة. والتلويح للجار، أربعة بالمئة.
 
 - لقطة 8: الباب ينفتح ويطلع الطفل متردد
@@ -37,127 +37,127 @@
 - لقطة 10: الجار يلوّح بحماس، فيلوّح له
 - لقطة 11: **-4%** ← 3. يده تطيح
 
-**0:14.3** Hit zero, and you stop. Right where you are.  
+**0:15.1** Hit zero, and you stop. Right where you are.  
 وإن وصلتَ إلى الصفر، تتوقف. في مكانك تمامًا.
 
 - لقطة 12: رجل واقف متجمد عند محطة الباص على 0%، وحمامة على راسه
 - لقطة 13: الطفل يبلع ريقه ويمشي على أطراف أصابعه
 
-## 3. الاكتشاف (0:17.5 – 0:26.0)
+## 3. الاكتشاف (0:18.3 – 0:26.9)
 
-**0:17.5** Then Grandpa takes your hand, and squeezes. Your number goes up.  
+**0:18.3** Then Grandpa takes your hand, and squeezes. Your number goes up.  
 ثم يمسك جدُّك يدك، ويضغط عليها. فيرتفع رقمك.
 
 - لقطة 14: الطفل منهار على الكرسي، والجد يمد يده
 - لقطة 15: قريب على الأيدي: يد الجد **تضغط**
 - لقطة 16: رقم الطفل يطلع 3 ← 42، وعيونه تكبر
 
-**0:21.3** His goes down.  
+**0:22.2** His goes down.  
 وينخفض رقمه.
 
 - لقطة 17: رقم الجد ينزل 52 ← 13، وهو مبتسم
 
-**0:22.9** That's the rule. Whoever squeezes, gives.  
+**0:23.8** That's the rule. Whoever squeezes, gives.  
 هذه هي القاعدة. من يضغط، يُعطي.
 
 - لقطة 18: رسمة بسيطة: يدين، والشحن يمشي من اليد اللي تضغط
 
-## 4. الطمع (0:26.0 – 0:35.0)
+## 4. الطمع (0:26.9 – 0:36.0)
 
-**0:26.0** So at school, you stop squeezing.  
+**0:26.9** So at school, you stop squeezing.  
 لذلك، في المدرسة، تتوقف عن الضغط.
 
 - لقطة 19: يطلع درج المدرسة، **-2%** ← 40. يطالع يده، وتجيه فكرة
 - لقطة 20: يرخي يده مثل المكرونة. ابتسامة خبيثة
 
-**0:27.9** Twelve high fives. Five percent each. Nobody notices.  
+**0:28.8** Twelve high fives. Five percent each. Nobody notices.  
 تصافح اثني عشر صديقًا. خمسة بالمئة من كل واحد. ولا أحد ينتبه.
 
 - لقطة 21: صف من 12 طفل. كف، كف، كف، والرقم يقفز مع كل ضربة
 - لقطة 22: وراه: الأطفال اللي سلّم عليهم يتثاوبون واحد واحد
 
-**0:32.3** A hundred percent. You've never felt this good.  
+**0:33.2** A hundred percent. You've never felt this good.  
 مئة بالمئة! لم تشعر بهذه الروعة من قبل.
 
 - لقطة 23: **100%** أخضر. يقفز، وشعره يطير
 - لقطة 24: ينزل الدرج ركض، **-2%** ← 98. ما يهمه
 
-## 5. الثمن (0:35.0 – 0:56.7)
+## 5. الثمن (0:36.0 – 0:58.4)
 
-**0:35.0** Then you pass Grandpa's bench.  
+**0:36.0** Then you pass Grandpa's bench.  
 ثم تمرّ بمقعد جدك.
 
 - لقطة 25: يركض ويضحك... ويوقف فجأة. ضحكته تختفي
 
-**0:37.2** Three people walked by. Grandpa waved at every one. Four percent each.  
+**0:38.2** Three people walked by. Grandpa waved at every one. Four percent each.  
 مرّ ثلاثة أشخاص. وجدك لوّح لهم كلهم. أربعة بالمئة لكل واحد.
 
 - لقطة 26: لقطات سريعة: الجد يلوّح 13 ← 9 ← 5 ← 1، ويبتسم كل مرة
 
-**0:41.6** He's at one.  
+**0:42.5** He's at one.  
 إنه على واحد بالمئة.
 
 - لقطة 27: قريب على صدر الجد: **1%** يومض. عيونه نص مغمضة
 
-**0:43.1** You have ninety eight. And hardly any of it is yours.  
+**0:44.1** You have ninety eight. And hardly any of it is yours.  
 وأنت معك ثمانية وتسعون. ومعظمها ليس لك.
 
 - لقطة 28: الطفل يطالع رقمه الأخضر الكبير، وينزّل راسه
 
-**0:46.3** Keep it, he says. You need it more.  
+**0:47.3** Keep it, he says. You need it more.  
 يقول لك: احتفظ بها. أنت تحتاجها أكثر مني.
 
 - لقطة 29: الطفل يمسك يده، والجد يهز راسه: لا
 
-**0:48.6** He pulls his hand away. You hold on. And this time, you squeeze.  
+**0:49.6** He pulls his hand away. You hold on. And this time, you squeeze.  
 يحاول أن يسحب يده. فتتمسك بها. وهذه المرة، أنت من يضغط.
 
 - لقطة 30: الجد يسحب يده، والطفل ما يفكها
 - لقطة 31: قريب على الأيدي، نفس اللقطة الأولى بالعكس: **يد الطفل تضغط**
 - لقطة 32: الجد يرجع 1 ← 36، والطفل ينزل 98 ← 63
 
-**0:53.5** Then you find all twelve friends, and give it back.  
+**0:55.0** Then you find all twelve friends, and give it back.  
 ثم تبحث عن أصدقائك الاثني عشر، وتعيد لهم كل شيء.
 
 - لقطة 33: نفس الصف بالعكس: كف **بضغطة**، وكل واحد يصحصح
 - لقطة 34: رقم الطفل ينزل مع كل كف: 63 ← 3
 
-## 6. الخاتمة (0:56.7 – 1:18.0)
+## 6. الخاتمة (0:58.4 – 1:19.7)
 
-**0:56.7** Three percent left. And the neighbor waves. A wave costs four.  
+**0:58.4** Three percent left. And the neighbor waves. A wave costs four.  
 بقي ثلاثة بالمئة. والجار يلوِّح لك. والتلويح يكلّف أربعة بالمئة.
 
 - لقطة 35: نفس الشارع والسياج، وقت الغروب. الجار يلوّح
 - لقطة 36: الطفل يطالع رقمه: **3%**. ثم يطالعه
 
-**1:00.9** You wave back.  
+**1:02.6** You wave back.  
 فتلوِّح له.
 
 - لقطة 37: يبتسم ويرفع يده... **0%**. يتجمد وهو مبتسم. **صمت**
 
-**1:04.0** Grandpa takes one hand. The neighbor takes the other. Then twelve friends.  
+**1:05.7** Grandpa takes one hand. The neighbor takes the other. Then twelve friends.  
 جدُّك يمسك يدًا. والجار يمسك الأخرى. ثم اثنا عشر صديقًا.
 
 - لقطة 38: يد الجد تمسك يده
 - لقطة 39: الجار يعبر السياج ويمسك الثانية
 - لقطة 40: من فوق: سلسلة كاملة، وفيها رجل الباص المتجمد. واحد من الأطفال يمسك يده
 
-**1:08.3** And everybody squeezes.  
+**1:10.0** And everybody squeezes.  
 والجميع يضغط.
 
 - لقطة 41: كل الأيدي تضغط مرة وحدة. الضوء الأخضر يمشي في السلسلة، والحمامة تطير
 
-**1:10.3** Nobody's at a hundred. Nobody's at zero.  
+**1:12.0** Nobody's at a hundred. Nobody's at zero.  
 لا أحد على مئة. ولا أحد على صفر.
 
 - لقطة 42: الأرقام كلها تتعادل على **28%**. الطفل يفتح عيونه
 
-**1:13.7** And tonight, you have a new charger.  
+**1:15.4** And tonight, you have a new charger.  
 والليلة، لديك شاحن جديد.
 
 - لقطة 43: ليل. الطفل نايم وماسك السلك بيديه الثنتين، والرقم يطلع
 
-**1:16.0** But the cat is patient.  
+**1:17.7** But the cat is patient.  
 لكن القطة... صبورة.
 
 - لقطة 44: عيون القطة تلمع عند طرف السرير. قطع.

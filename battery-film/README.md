@@ -1,24 +1,20 @@
-# Battery film (pilot)
+# What if you ran on a battery?
 
-23 s test of an original story: "What if you ran on a battery, just like your phone?"
-Everything on screen is code (three.js). The picture is timed from the narration.
+An original animated short, 80 s, 1080x1920. Everything on screen is code (three.js), and every cut is timed from the narration.
 
     bash make.sh --test        # 2-second speed test (installs what is missing)
-    bash make.sh               # everything: sound, frames, out/film.mp4
+    bash make.sh               # sound, frames, out/film.mp4
 
-Or step by step:
+While working:
 
-    npm i                      # three; Playwright with Chromium must also be installed
-    python vo.py               # narration -> audio/, timeline.json (pip install edge-tts)
-    python mix.py              # music + effects -> out/mix.wav (needs numpy, ffmpeg)
-    node render.mjs --still 5  # check one moment
-    node render.mjs --draft    # small, quick version for checking movement -> out/draft
-    node render.mjs            # all frames -> out/frames
-    ffmpeg -framerate 25 -i out/frames/%05d.jpg -i out/mix.wav -c:v libx264 -crf 17 -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1.5 out/battery-pilot.mp4
+    python script/timing.py                 # voice -> timeline.json, out/voice.wav (pip install edge-tts numpy)
+    python script/script.py                 # checks the numbers, writes script/SCRIPT.md
+    python mix.py                           # music + effects -> out/mix.wav
+    node render.mjs --peek ate:0.3,full:.6  # one moment of a shot -> out/peek_*.jpg
+    node render.mjs --shots .6              # one still from every shot -> out/shots
+    node render.mjs --draft --step 3        # small and quick, for checking movement -> out/draft
+    node render.mjs --from 0 --to 268       # only some frames, keeping the rest
 
-- `CHECKLIST.md`: mistakes already made, checked on every shot
-- `src/kit.js`: characters, faces, battery badge, props
-- `src/film.js`: the two sets and the seventeen shots
-- `cuts.json`: cut times, shared by picture and sound
-- `MOTION.md`: what we learned from the reference, frame by frame
-- `script/SCRIPT.md`: the full short, shot by shot. `script/speak.py`: Arabic narration, offline and free
+- `script/script.py`: the story, line by line. `script/ar/narration.txt`: the Arabic. `script/speak.py`: Arabic narration, offline and free
+- `src/kit.js`: characters, faces, hair, battery badge. `src/world.js`: sets, props, people. `src/shots.js`: the 44 shots and the captions
+- `CHECKLIST.md`: mistakes already made, checked on every shot. `MOTION.md`: what we learned from the reference, frame by frame
