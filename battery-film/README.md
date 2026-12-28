@@ -21,3 +21,4 @@ Or step by step:
 - `src/film.js`: the two sets and the seventeen shots
 - `cuts.json`: cut times, shared by picture and sound
 - `MOTION.md`: what we learned from the reference, frame by frame
+- `script/SCRIPT.md`: the full short, shot by shot. `script/speak.py`: Arabic narration, offline and free
