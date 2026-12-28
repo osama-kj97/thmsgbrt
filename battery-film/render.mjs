@@ -1,23 +1,25 @@
 // node render.mjs                 -> out/frames (all frames, 3 browser pages in parallel)
 // node render.mjs --still 1,3.5   -> out/still_*.png
+// --draft: quarter-size frames in out/draft, for checking movement quickly
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = import.meta.dirname, type = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const srv = http.createServer((q, r) => { const f = path.join(root, path.normalize(decodeURI(q.url.split('?')[0]))); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': type[path.extname(f)] ?? 'application/octet-stream' }); r.end(b); }); }).listen(0, '127.0.0.1');
 await new Promise(r => srv.once('listening', r));
+const draft = process.argv.includes('--draft'), dir = draft ? 'out/draft' : 'out/frames';
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function open() {
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   p.on('pageerror', e => console.error('PAGE', e.message)); p.on('console', m => m.type() === 'error' && console.error('LOG', m.text()));
-  await p.goto(`http://127.0.0.1:${srv.address().port}/src/index.html`); await p.waitForFunction('window.ready', null, { timeout: 30000 }); return p;
+  await p.goto(`http://127.0.0.1:${srv.address().port}/src/index.html${draft ? '?q=.5' : ''}`); await p.waitForFunction('window.ready', null, { timeout: 30000 }); return p;
 }
 const grab = (p, t) => p.evaluate(t => { seek(t); return document.querySelector('body > canvas').toDataURL('image/jpeg', .96).split(',')[1]; }, t);
-fs.mkdirSync('out/frames', { recursive: true });
+fs.mkdirSync(dir, { recursive: true });
 const i = process.argv.indexOf('--still');
 if (i > 0) { const p = await open(); for (const t of process.argv[i + 1].split(',')) fs.writeFileSync(`out/still_${t}.jpg`, Buffer.from(await grab(p, +t), 'base64')); }
 else {
   const pages = await Promise.all([open(), open(), open()]), [d, fps] = await pages[0].evaluate('[duration,fps]'), n = Math.round(d * fps); let next = 0;
-  await Promise.all(pages.map(async p => { while (next < n) { const f = next++; fs.writeFileSync(`out/frames/${String(f).padStart(5, '0')}.jpg`, Buffer.from(await grab(p, f / fps), 'base64')); } }));
+  await Promise.all(pages.map(async p => { while (next < n) { const f = next++; fs.writeFileSync(`${dir}/${String(f).padStart(5, '0')}.jpg`, Buffer.from(await grab(p, f / fps), 'base64')); } }));
   console.log(n, 'frames');
 }
 await b.close(); srv.close();

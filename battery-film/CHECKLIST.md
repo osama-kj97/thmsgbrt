@@ -21,7 +21,15 @@ Every mistake found so far, turned into a rule. Check each shot at full size aga
 - Someone is always alive: breathing, blinking or shifting weight.
 - A wave goes up and the face stays visible.
 
+- One clear action per shot: wind-up, fast move, overshoot, settle.
+- The camera stays locked unless the shot is a push on a reveal.
+- Check movement in a draft (`node render.mjs --draft`), not only in stills.
+
 **Text and story**
+- No picture gives away a number or twist before the narrator does.
+- Clocks, light and window agree on the time of day.
+- Doors, beds and tables fit the people who use them.
+- The eyes are visible in every emotional beat; no hat, hair or label covers them.
 - Numbers fit inside the battery, including 100%.
 - What one person gains, the other loses (kid + Grandpa = 55%).
 - Sound effects use the same times as the picture.

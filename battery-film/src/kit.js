@@ -84,6 +84,10 @@ export function badge(parent, at, size = .3) {
   return {
     root,
     set(p, blink = 1) {
+      if (p === 'zz') { // standby: the number is not known yet
+        if (last === 'zz') return; last = 'zz'; g.globalAlpha = 1; g.fillStyle = '#1c1530'; g.fillRect(0, 0, 512, 300);
+        g.fillStyle = '#6a6396'; g.textAlign = 'center'; g.textBaseline = 'middle'; [[180, 190, 90], [262, 150, 120], [350, 100, 150]].forEach(([x, y, q]) => { g.font = `900 ${q}px Inter, "DejaVu Sans", sans-serif`; g.fillText('z', x, y); }); c.tex.needsUpdate = true; return;
+      }
       const n = Math.max(0, Math.round(p)), key = n + '|' + blink.toFixed(2);
       if (key === last) return; last = key;
       const col = levelColor(n);
@@ -103,8 +107,9 @@ function drawFace(c, f, style) {
   g.lineCap = g.lineJoin = 'round';
   const line = '#3a1f2b';
   for (const s of [-1, 1]) {
-    const x = 256 + s * 92, y = 236, ry = 62 * Math.max(.06, f.open);
-    if (f.open < .12) {
+    const open = Array.isArray(f.open) ? f.open[(s + 1) / 2] : f.open; // [left, right] for a wink
+    const x = 256 + s * 92, y = 236, ry = 62 * Math.max(.06, open);
+    if (open < .28) {
       g.strokeStyle = line; g.lineWidth = 13; g.beginPath(); g.arc(x, y - 6, 38, .25 * Math.PI * .6, Math.PI * .87); g.stroke();
     } else {
       g.save(); g.beginPath(); g.ellipse(x, y, 44, ry, 0, 0, 7); g.fillStyle = '#fff'; g.fill();
@@ -158,7 +163,7 @@ export function character(parent, o) {
   mesh(new THREE.SphereGeometry(.4, 40, 40, Math.PI * .19, Math.PI * .62, Math.PI * .2, Math.PI * .62),
     new THREE.MeshToonMaterial({ map: face.tex, transparent: true, gradientMap: grad }),
     { parent: head, scale: [1.09, .97, .95], shadow: false });
-  o.hair?.(head);
+  const hair = group(head); o.hair?.(hair); // its own group, so it can lag behind the head
   const hem = group(body);
   const arms = [-1, 1].map(s => {
     const sh = group(body, [s * .21, .46, 0]);
@@ -186,7 +191,7 @@ export function character(parent, o) {
   const bat = badge(body, [0, .27, .245], .3);
   let key = '';
   return {
-    root, body, neck, head, arms, legs, hem, bat,
+    root, body, neck, head, hair, arms, legs, hem, bat,
     face(f = {}) {
       const v = { open: 1, look: [0, 0], brow: 0, lift: 0, mouth: .5, talk: 0, ...f };
       const k = JSON.stringify(v, (_, x) => typeof x === 'number' ? +x.toFixed(2) : x);
@@ -258,9 +263,15 @@ export function cat(parent) {
   const head = group(root, [.34, .23, .16]);
   mesh(ball(.2), fur, { line: LINE, parent: head, scale: [1.12, .92, 1] });
   mesh(ball(.09), pale, { parent: head, at: [0, -.06, .14], scale: [1.2, .8, .8] });
+  const ears = [], shut = [], eyes = [];
   for (const s of [-1, 1]) {
-    mesh(new THREE.ConeGeometry(.075, .15, 20), fur, { line: .013, parent: head, at: [s * .13, .19, 0], rot: [0, 0, -s * .28] });
-    mesh(new THREE.TorusGeometry(.038, .009, 8, 20, Math.PI), new THREE.MeshBasicMaterial({ color: INK }), { parent: head, at: [s * .085, .02, .19], rot: [0, s * .3, Math.PI], shadow: false });
+    const ear = group(head, [s * .13, .12, 0]); ear.rotation.z = -s * .28; ears.push(ear);
+    mesh(new THREE.ConeGeometry(.075, .15, 20), fur, { line: .013, parent: ear, at: [0, .07, 0] });
+    mesh(new THREE.ConeGeometry(.045, .09, 16), toon(0xe58a94), { parent: ear, at: [0, .062, .042], shadow: false });
+    shut.push(mesh(new THREE.TorusGeometry(.038, .009, 8, 20, Math.PI), new THREE.MeshBasicMaterial({ color: INK }), { parent: head, at: [s * .085, .02, .19], rot: [0, s * .3, Math.PI], shadow: false }));
+    const eye = group(head, [s * .088, .025, .172]); eye.rotation.y = s * .38; eyes.push(eye);
+    mesh(ball(.05), new THREE.MeshBasicMaterial({ color: 0xffd95a }), { parent: eye, scale: [1, 1, .45], line: .009, shadow: false });
+    mesh(ball(.026), new THREE.MeshBasicMaterial({ color: INK }), { parent: eye, at: [0, 0, .016], scale: [.62, 1.45, .5], shadow: false });
   }
   mesh(ball(.02), toon(0xe58a94), { parent: head, at: [0, -.03, .215], shadow: false });
   // fluffy tail: thin at the root, fullest near the end, closing to a soft point
@@ -268,11 +279,10 @@ export function cat(parent) {
   mesh(taper(tail, u => (.045 + .035 * Math.sin(Math.min(1, u * 1.15) * Math.PI * .62)) * Math.sqrt(1 - Math.pow(clamp((u - .6) / .4), 2.4))), fur, { line: .012, parent: root });
   for (const x of [.24, .42]) mesh(ball(.062), pale, { line: .011, parent: root, at: [x + .06, .055, .38], scale: [1, .7, 1.35] });
   for (const s of [-1, 1]) {
-    mesh(new THREE.ConeGeometry(.045, .09, 16), toon(0xe58a94), { parent: head, at: [s * .128, .185, .042], rot: [0, 0, -s * .28], shadow: false });
     for (const k of [-1, 0, 1]) mesh(new THREE.CylinderGeometry(.0035, .002, .2, 6), new THREE.MeshBasicMaterial({ color: INK }), { parent: head, at: [s * .2, -.05 + k * .025, .17], rot: [0, 0, Math.PI / 2 + s * k * .2], shadow: false });
   }
   const bat = badge(root, [-.08, .3, .3], .27); bat.root.rotation.x = -.3;
-  return { root, head, bat };
+  return { root, head, bat, ears, /** 0 shut .. 1 wide */ eyes(k) { eyes.forEach(e => { e.visible = k > .08; e.scale.y = Math.max(.05, k); }); shut.forEach(e => e.visible = k <= .08); } };
 }
 
 export function cable(parent, pts, color = 0xf4f1ea, r = .018) {
