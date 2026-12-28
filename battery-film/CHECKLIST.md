@@ -13,6 +13,8 @@ Every mistake found so far, turned into a rule. Check each shot at full size aga
 - Nothing ends in a flat cut: tails, limbs, hair and cables have rounded or tapered ends.
 - Cables run from a real plug to a real connector.
 
+- An animal is always a whole animal: four legs, body and tail, even when only its head matters. Nothing leaves through the floor.
+
 **Sets**
 - Nothing floats. Stairs, fences and furniture belong to a building, floor or path.
 - A place exists before the story needs it (door, landing, steps, path, pavement).
@@ -20,6 +22,7 @@ Every mistake found so far, turned into a rule. Check each shot at full size aga
 **Movement**
 - A planted foot does not slide, and feet land on the steps, not in them.
 - Someone is always alive: breathing, blinking or shifting weight.
+- People passing by do it in one unbroken take, from different sides at different speeds, and the face or number that matters is clear when it changes.
 - A wave goes up and the face stays visible.
 
 - One clear action per shot: wind-up, fast move, overshoot, settle.
@@ -28,7 +31,8 @@ Every mistake found so far, turned into a rule. Check each shot at full size aga
 
 **Text and story**
 - No picture gives away a number or twist before the narrator does.
-- Clocks, light and window agree on the time of day.
+- Clocks, light and window agree on the time of day, and the light moves on as the day does (morning, after school, dusk).
+- People are where they would be at that hour: after school, friends are on the street, not in the hall.
 - Doors, beds and tables fit the people who use them.
 - The eyes are visible in every emotional beat; no hat, hair or label covers them.
 - Numbers fit inside the battery, including 100%.

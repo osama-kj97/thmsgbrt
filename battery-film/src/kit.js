@@ -271,10 +271,15 @@ export function oldHair(color) {
   };
 }
 
+/** A whole cat: torso, four legs, paws and a tail, reshaped every frame. It faces +z.
+ *  pose: sit 0..1, walked = distance covered (planted paws never slide), leap 0..1, low = crouch, sway = tail tip, curl = tail tip lift */
 export function cat(parent) {
-  const root = group(parent), fur = toon(0x6d6a86), pale = toon(0xf3e6d8);
-  mesh(ball(.3), fur, { line: LINE, parent: root, at: [0, .2, 0], scale: [1.35, .72, .95] });
-  const head = group(root, [.34, .23, .16]);
+  const root = group(parent), fur = toon(0x6d6a86), pale = toon(0xf3e6d8), soft = line => mesh(new THREE.BufferGeometry(), fur, { line, parent: root });
+  const shape = (m, pts, r, seg) => { m.geometry.dispose(); m.geometry = m.children[0].geometry = taper(pts, r, seg); }, round = (u, p = 4) => Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(2 * u - 1), p)));
+  const torso = soft(LINE), tail = soft(.012);
+  const limbs = [0, 1, 2, 3].map(i => ({ s: i % 2 ? 1 : -1, front: i < 2, leg: soft(.012), paw: mesh(ball(.062), pale, { line: .011, parent: root, scale: [1, .72, 1.3] }) }));
+  const thighs = [-1, 1].map(s => mesh(ball(.13), fur, { line: .012, parent: root })), bib = mesh(ball(.12), pale, { parent: root });
+  const head = group(root);
   mesh(ball(.2), fur, { line: LINE, parent: head, scale: [1.12, .92, 1] });
   mesh(ball(.09), pale, { parent: head, at: [0, -.06, .14], scale: [1.2, .8, .8] });
   const ears = [], shut = [], eyes = [];
@@ -285,18 +290,30 @@ export function cat(parent) {
     shut.push(mesh(new THREE.TorusGeometry(.038, .009, 8, 20, Math.PI), new THREE.MeshBasicMaterial({ color: INK }), { parent: head, at: [s * .085, .02, .19], rot: [0, s * .3, Math.PI], shadow: false }));
     const eye = group(head, [s * .088, .025, .172]); eye.rotation.y = s * .38; eyes.push(eye);
     mesh(ball(.05), new THREE.MeshBasicMaterial({ color: 0xffd95a }), { parent: eye, scale: [1, 1, .45], line: .009, shadow: false });
-    mesh(ball(.026), new THREE.MeshBasicMaterial({ color: INK }), { parent: eye, at: [0, 0, .016], scale: [.62, 1.45, .5], shadow: false });
+    mesh(ball(.026), new THREE.MeshBasicMaterial({ color: INK }), { parent: eye, at: [0, 0, .016], scale: [.8, 1.35, .5], shadow: false });
+    for (const q of [-1, 0, 1]) mesh(new THREE.CylinderGeometry(.0035, .002, .2, 6), new THREE.MeshBasicMaterial({ color: INK }), { parent: head, at: [s * .2, -.05 + q * .025, .17], rot: [0, 0, Math.PI / 2 + s * q * .2], shadow: false });
   }
   mesh(ball(.02), toon(0xe58a94), { parent: head, at: [0, -.03, .215], shadow: false });
-  // fluffy tail: thin at the root, fullest near the end, closing to a soft point
-  const tail = [[-.32, .14, .0], [-.5, .1, .14], [-.46, .09, .34], [-.22, .08, .45], [.06, .085, .45], [.2, .13, .47]];
-  mesh(taper(tail, u => (.045 + .035 * Math.sin(Math.min(1, u * 1.15) * Math.PI * .62)) * Math.sqrt(1 - Math.pow(clamp((u - .6) / .4), 2.4))), fur, { line: .012, parent: root });
-  for (const x of [.24, .42]) mesh(ball(.062), pale, { line: .011, parent: root, at: [x + .06, .055, .38], scale: [1, .7, 1.35] });
-  for (const s of [-1, 1]) {
-    for (const k of [-1, 0, 1]) mesh(new THREE.CylinderGeometry(.0035, .002, .2, 6), new THREE.MeshBasicMaterial({ color: INK }), { parent: head, at: [s * .2, -.05 + k * .025, .17], rot: [0, 0, Math.PI / 2 + s * k * .2], shadow: false });
-  }
-  const bat = badge(root, [-.08, .3, .3], .27); bat.root.rotation.x = -.3;
-  return { root, head, bat, ears, /** 0 shut .. 1 wide */ eyes(k) { eyes.forEach(e => { e.visible = k > .08; e.scale.y = Math.max(.05, k); }); shut.forEach(e => e.visible = k <= .08); } };
+  const bat = badge(root, [0, .36, .24], .27);
+  const m3 = (p, q, k) => p.map((v, i) => mix(v, q[i], k)), STRIDE = .26;
+  return { root, head, bat, ears, /** 0 shut .. 1 wide */ eyes(k) { eyes.forEach(e => { e.visible = k > .08; e.scale.y = Math.max(.05, k); }); shut.forEach(e => e.visible = k <= .08); },
+    pose({ sit = 0, walked = 0, leap = 0, low = 0, sway = 0, curl = 0, breath = 0 } = {}) {
+      const dip = -.13 * low * (1 - sit), bob = Math.abs(Math.sin(walked / STRIDE * Math.PI)) * .015, Y = (p, k = 1) => [p[0], p[1] + (dip + bob) * k, p[2]];
+      const spine = [[[0, .33, -.38], [0, .07, -.24]], [[0, .37, -.22], [0, .19, -.18]], [[0, .355, 0], [0, .31, -.07]], [[0, .37, .2], [0, .42, .03]], [[0, .43, .33], [0, .52, .08]]].map(([p, q], i) => Y(m3(p, q, sit), i / 4 * .6 + .4));
+      shape(torso, spine, u => mix(.15, mix(.235, .13, u), sit) * (1 + breath * .025) * round(u, mix(4, 6, sit)), 48);
+      head.position.set(...Y(m3([0, .56, .42], [0, .69, .12], sit), 1.3));
+      bib.position.set(...Y(m3([0, .37, .31], [0, .42, .115], sit))); bib.scale.set(mix(.75, .8, sit), mix(.8, 1.25, sit), .55);
+      thighs.forEach((m, i) => { const s = i * 2 - 1; m.position.set(...Y(m3([s * .075, .3, -.25], [s * .155, .15, -.05], sit), 1 - sit)); m.scale.set(mix(.75, .72, sit), mix(1.1, 1.12, sit), mix(1, 1.3, sit)); });
+      for (const { s, front, leg, paw } of limbs) {
+        const ph = ((walked / (2 * STRIDE) + ((s > 0) === front ? 0 : .5)) % 1 + 1) % 1, go = walked ? 1 : 0, dz = go * (ph < .5 ? STRIDE * (.5 - ph * 2) : STRIDE * (-.5 + (ph - .5) * 2)), up = go * (ph < .5 ? 0 : Math.sin((ph - .5) * 2 * Math.PI) * .07);
+        const foot = front ? m3([s * .085, .045 + up + leap * .16, .24 + dz + leap * .24], [s * .075, .045, .2], sit) : m3([s * .09, .045 + up + leap * .1, -.27 + dz - leap * .26], [s * .165, .045, .15], sit);
+        const top = Y(front ? m3([s * .075, .34, .22], [s * .08, .4, .1], sit) : m3([s * .08, .3, -.25], [s * .15, .14, 0], sit)), bend = front ? m3([s * .085, (top[1] + foot[1]) / 2, (top[2] + foot[2]) / 2 - .025], [s * .08, .22, .155], sit) : m3([s * .095, (top[1] + foot[1]) / 2 - .02, (top[2] + foot[2]) / 2 - .06], [s * .16, .09, .08], sit);
+        shape(leg, [top, bend, foot], u => mix(.066, .047, u), 20); paw.position.set(foot[0], foot[1], foot[2] + .025);
+      }
+      const T = [[[0, .33, -.3], [.02, .1, -.28]], [[0, .43, -.56], [.2, .06, -.42]], [[sway * .1, .58, -.64], [.37, .06, -.24]], [[sway * .2, .76, -.62], [.42, .06 + curl * .03, 0]], [[sway * .28, .9, -.52], [.35 + sway * .05, .07 + curl * .13, .2]]].map(([p, q]) => Y(m3(p, q, sit), 1 - sit));
+      shape(tail, T, u => (.045 + .03 * Math.sin(u * 2.6)) * (u > .8 ? Math.sqrt(1 - Math.pow((u - .8) / .2, 2)) : 1), 50);
+      bat.root.position.set(...m3([0, .37, .42], [0, .37, .275], sit)); bat.root.rotation.x = -.12;
+    } };
 }
 
 export function cable(parent, pts, color = 0xf4f1ea, r = .018) {

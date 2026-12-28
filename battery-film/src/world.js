@@ -141,12 +141,7 @@ const catPlug = mesh(box(.13, .085, .07, .025), toon(0xf6b21b), { at: [.955, .34
 
 const kidBed = character(room, KID);
 kidBed.root.position.set(HIP, .84, MID); kidBed.legs.forEach(l => l.hip.visible = false); // the blanket draws the legs
-const kitty = cat(room); kitty.root.position.set(1.25, .02, .85); kitty.root.scale.setScalar(1.05);
-// the same cat at midnight: only its head shows above the edge of the bed
-const thief = cat(room); thief.root.children.forEach(c => c.visible = c === thief.head);
-const thiefBody = group(thief.root); // stands on its hind legs, front paws on the mattress
-mesh(pill(.2, .62), toon(0x6d6a86), { at: [0, -.52, -.02], line: .014, parent: thiefBody });
-for (const q of [-1, 1]) { mesh(pill(.052, .2), toon(0x6d6a86), { at: [q * .15, -.24, -.16], rot: [-1.0, 0, 0], line: .012, parent: thiefBody }); mesh(ball(.062), toon(0xf3e6d8), { at: [q * .15, -.17, -.29], scale: [1, .75, 1.2], line: .011, parent: thiefBody }); }
+const kitty = cat(room); kitty.pose({ sit: 1 });
 const nightCable = mesh(new THREE.BufferGeometry(), toon(0xf4f1ea), { line: .009, parent: room }), nightPlug = mesh(box(.12, .08, .08, .025), toon(0xf6b21b), { line: .01, parent: room });
 const bubble = group(kidBed.head);
 mesh(ball(1), new THREE.MeshBasicMaterial({ color: 0xcdeefb, transparent: true, opacity: .85 }), { parent: bubble, shadow: false });
@@ -263,7 +258,7 @@ const wings = [-1, 1].map(z => { const g = group(pigeon, [0, .12, z * .07]); mes
 
 // ---------- school front ----------
 const school = new THREE.Scene(); school.background = new THREE.Color(0x8fd0ee); school.fog = new THREE.Fog(0xbfe3ee, 18, 50);
-sun(school, 0xfff0cf, 3.1, [6, 9, 8], [0, 0, -3], 8, [0xcfe6ff, 0x8a8a5a, 1.3]);
+const sunC = sun(school, 0xfff0cf, 3.1, [6, 9, 8], [0, 0, -3], 8, [0xcfe6ff, 0x8a8a5a, 1.3]);
 mesh(new THREE.PlaneGeometry(80, 60), matte(0xd9c3a0), { rot: [-Math.PI / 2, 0, 0], parent: school }); mesh(box(80, .06, 5, .01), matte(0x87b85a), { at: [0, 0, -5.6], parent: school });
 mesh(box(16, 6, 3, .05), toon(0xd98a62), { at: [0, 3, -7.5], line: .022, parent: school }); mesh(box(16.4, .3, 3.3, .05), toon(0xf3e7d3), { at: [0, 6.05, -7.5], line: .018, parent: school }); mesh(box(16.1, .7, .1, .03), toon(0xb5673f), { at: [0, .35, -5.97], line: .012, parent: school });
 for (const x of [-6.4, -4.4, -2.4, 2.4, 4.4, 6.4]) for (const y of [1.75, 4.2]) { mesh(box(1.3, 1.5, .1, .03), toon(0xfbf4e6), { at: [x, y, -5.97], line: .012, parent: school }); mesh(box(1.08, 1.28, .1, .02), toon(0x6fa9cc), { at: [x, y, -5.95], parent: school }); mesh(box(.06, 1.3, .04, .01), toon(0xfbf4e6), { at: [x, y, -5.88], parent: school }); mesh(box(1.1, .06, .04, .01), toon(0xfbf4e6), { at: [x, y, -5.88], parent: school }); }
@@ -273,6 +268,12 @@ mesh(box(3.0, .62, .14, .06), toon(0x3a3550), { at: [0, 3.62, -5.92], line: .014
 mesh(new THREE.PlaneGeometry(2.8, .5), new THREE.MeshBasicMaterial({ transparent: true, map: drawing(840, 150, g => { g.font = '900 116px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff3d6'; g.fillText('SCHOOL', 420, 82); }) }), { at: [0, 3.62, -5.84], shadow: false, parent: school });
 [[.48, -5.9, -4.7], [.32, -4.7, -4.38], [.16, -4.38, -4.06]].forEach(([y, a, b]) => { mesh(box(3.2, y, b - a, .015), toon(0xd8c3a0), { at: [0, y / 2, (a + b) / 2], line: .011, parent: school }); mesh(box(3.3, .05, b - a + .04, .02), toon(0xf0e0c0), { at: [0, y - .02, (a + b) / 2 + .02], line: .011, parent: school }); });
 for (const x of [-5.4, 5.2]) { mesh(new THREE.CylinderGeometry(.13, .2, 2, 14), toon(0x8a4f38), { at: [x, 1, -3.9], line: .016, parent: school }); [[0, 2.7, .95], [-.6, 2.3, .65], [.65, 2.35, .7], [.1, 3.4, .65]].forEach(([a, y, q], i) => mesh(ball(q), toon(i % 2 ? 0x5c9a4c : 0x6fae55), { at: [x + a, y, -3.9], line: .018, parent: school })); }
+
+// the clock over the door says which end of the school day this is
+const clock = group(school, [0, 4.5, -5.9]); mesh(new THREE.CylinderGeometry(.42, .42, .1, 40), toon(0x3a3550), { rot: [Math.PI / 2, 0, 0], line: .014, parent: clock }); mesh(new THREE.CircleGeometry(.35, 40), new THREE.MeshBasicMaterial({ color: 0xfff6e2 }), { at: [0, 0, .056], shadow: false, parent: clock });
+for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; mesh(box(.025, i % 3 ? .04 : .075, .01, .004), new THREE.MeshBasicMaterial({ color: 0x3a1f2b }), { at: [Math.sin(a) * .29, Math.cos(a) * .29, .062], rot: [0, 0, -a], shadow: false, parent: clock }); }
+const hands = [[.17, .045], [.26, .03]].map(([l, r]) => { const g = group(clock, [0, 0, .07]); mesh(box(r, l, .012, .005), new THREE.MeshBasicMaterial({ color: 0x3a1f2b }), { at: [0, l / 2 - .02, 0], shadow: false, parent: g }); return g; });
+const setClock = (h, m) => { hands[0].rotation.z = -(h + m / 60) / 12 * Math.PI * 2; hands[1].rotation.z = -m / 60 * Math.PI * 2; };
 
 // ---------- school hall ----------
 const hall = new THREE.Scene(); hall.background = new THREE.Color(0xf0dfc0);
@@ -289,8 +290,16 @@ const holdCable = mesh(new THREE.BufferGeometry(), toon(0xe2694c), { line: .009,
 const ring = mesh(new THREE.TorusGeometry(.2, .012, 8, 60), new THREE.MeshBasicMaterial({ color: 0x9dffc4, transparent: true, toneMapped: false }), { shadow: false, parent: street });
 const catCurve = catCable.geometry.parameters.path;
 const burst = Array.from({ length: 14 }, (_, i) => mesh(box(.07, .1, .02, .008), new THREE.MeshBasicMaterial({ color: [0x9dffc4, 0xffe27a, 0xff8a70, 0x8fd0ff][i % 4] }), { shadow: false, parent: hall }));
-/** day or dusk on the street */
-const sky = { day: new THREE.Color(0x8fd0ee), dusk: new THREE.Color(0xf3a97c), hazeDay: new THREE.Color(0xbfe3ee), hazeDusk: new THREE.Color(0xf7c493) };
-function dusk(on) { street.background = on ? sky.dusk : sky.day; street.fog.color = on ? sky.hazeDusk : sky.hazeDay; sunS.color.set(on ? 0xffa867 : 0xfff0cf); sunS.intensity = on ? 2.9 : 3.2; sunS.fill.color.set(on ? 0xff9f8a : 0xffe2c4); sunS.sky.color.set(on ? 0xd7b0d8 : 0xcfe6ff); sunS.sky.groundColor.set(on ? 0x8a5a5a : 0x8a8a5a); }
+/** The sun crosses the sky once: high and clear on the right in the morning, low and gold on the left after school, orange at dusk. */
+const LIGHT = {
+  morning: { sky: 0x8fd0ee, haze: 0xbfe3ee, sun: 0xfff0cf, power: 3.2, from: [6, 9, 7], fill: 0xffe2c4, dome: 0xcfe6ff, ground: 0x8a8a5a },
+  afternoon: { sky: 0xb9d3d2, haze: 0xf6dfb4, sun: 0xffca7d, power: 3.5, from: [-9, 5.6, 6.5], fill: 0xffd0a0, dome: 0xe4d9d4, ground: 0x9a7f50 },
+  dusk: { sky: 0xf3a97c, haze: 0xf7c493, sun: 0xffa867, power: 2.9, from: [-9, 4.2, 7], fill: 0xff9f8a, dome: 0xd7b0d8, ground: 0x8a5a5a },
+};
+/** x: the part of the street the shadows are drawn for */
+function daylight(when, x = 0) {
+  const L = LIGHT[when]; for (const [scene, s] of [[street, sunS], [school, sunC]]) { scene.background.set(L.sky); scene.fog.color.set(L.haze); s.color.set(L.sun); s.intensity = L.power; s.fill.color.set(L.fill); s.sky.color.set(L.dome); s.sky.groundColor.set(L.ground); const cx = scene === street ? x : 0; s.target.position.x = cx; s.position.set(cx + L.from[0], L.from[1], L.from[2]); }
+  clouds.forEach(g => g.children.forEach(m => m.material.color.set(when === 'morning' ? 0xffffff : when === 'dusk' ? 0xffd2b8 : 0xfff0d2)));
+}
 
-export { noodle, stump, gulpBall, THREE, renderer, pen, paper, vig, cam, shoot, mix3, room, street, school, hall, sunR, sunS, setBlanket, HIP, MID, phone, phoneScreen, phoneDay, phoneNight, pane, morning, midnight, shade, kidBed, kitty, catCable, catPlug, catCurve, thief, thiefBody, nightCable, nightPlug, holdCable, bubble, rim, beads, glow, homeDoor, trees, clouds, leaves, neighbor, kid, grandpa, sparks, cost, busman, pigeon, pigeonHead, wings, schoolDoors, friends, ring, burst, dusk };
+export { noodle, stump, gulpBall, THREE, renderer, pen, paper, vig, cam, shoot, mix3, room, street, school, hall, sunR, sunS, setBlanket, HIP, MID, phone, phoneScreen, phoneDay, phoneNight, pane, morning, midnight, shade, kidBed, kitty, catCable, catPlug, catCurve, nightCable, nightPlug, holdCable, bubble, rim, beads, glow, homeDoor, trees, clouds, leaves, neighbor, kid, grandpa, sparks, cost, busman, pigeon, pigeonHead, wings, schoolDoors, friends, ring, burst, daylight, setClock };
