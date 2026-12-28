@@ -243,6 +243,18 @@ export function kidHair(color) {
       .forEach(([x, y, z, r]) => mesh(ball(r), m, { line: .014, parent: head, at: [x, y, z] }));
   };
 }
+const cap = (head, m, o = {}) => mesh(new THREE.SphereGeometry(.42, 36, 20, 0, 7, 0, Math.PI * (o.deep ?? .46)), m, { line: .014, parent: head, scale: [1.1, o.tall ?? 1, 1.03], at: [0, .04, -.04], rot: [o.tilt ?? -.34, 0, 0] });
+/** short sides, a soft quiff; beard adds a trimmed one along the jaw */
+export const shortHair = (color, beard) => head => {
+  const m = toon(color); cap(head, m);
+  for (let i = 0; i < 6; i++) mesh(ball(.105), m, { line: .013, parent: head, at: [-.25 + i * .1, .33 + Math.sin(i * .63) * .05, .2 - Math.abs(i - 2.5) * .02], scale: [1, .8, 1] });
+  if (beard) for (let i = 0; i < 11; i++) { const a = -1.25 + i * .25; mesh(ball(.052 + .014 * Math.cos(a)), m, { line: .009, parent: head, at: [Math.sin(a) * .375, -.16 - Math.cos(a) * .165, Math.cos(a) * .24 + .05] }); }
+};
+export const bun = color => head => { const m = toon(color); cap(head, m); mesh(ball(.17), m, { line: .014, parent: head, at: [0, .55, -.1] }); mesh(new THREE.TorusGeometry(.12, .03, 10, 24), toon(0xf6b21b), { line: .01, parent: head, at: [0, .43, -.09], rot: [Math.PI / 2, 0, 0] }); };
+export const bob = color => head => { const m = toon(color); cap(head, m); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) mesh(ball(.14 - i * .008), m, { line: .013, parent: head, at: [s * (.4 - i * .012), .16 - i * .13, -.05 - i * .01] }); for (let i = 0; i < 5; i++) mesh(ball(.09), m, { line: .012, parent: head, at: [-.22 + i * .11, .27, .27], scale: [1, .8, .7] }); };
+export const puffs = color => head => { const m = toon(color); cap(head, m); for (const s of [-1, 1]) { mesh(ball(.19), m, { line: .014, parent: head, at: [s * .42, .33, -.06] }); mesh(new THREE.TorusGeometry(.09, .03, 10, 20), toon(0xe2694c), { line: .01, parent: head, at: [s * .32, .27, -.04], rot: [0, Math.PI / 2, s * .6] }); } };
+export const beanie = (color, hair) => head => { const h = toon(hair), m = toon(color); for (let i = 0; i < 6; i++) mesh(ball(.08), h, { line: .012, parent: head, at: [-.25 + i * .1, .2, .27 - Math.abs(i - 2.5) * .015] }); mesh(new THREE.SphereGeometry(.43, 36, 18, 0, 7, 0, Math.PI * .5), m, { line: .014, parent: head, at: [0, .17, -.03], scale: [1.08, .95, 1.04] }); mesh(new THREE.TorusGeometry(.43, .055, 12, 44), m, { line: .012, parent: head, at: [0, .19, -.03], rot: [Math.PI / 2, 0, 0], scale: [1.06, 1.02, 1] }); mesh(ball(.1), toon(0xfbf4e6), { line: .012, parent: head, at: [0, .62, -.03] }); };
+export const bowler = color => head => { const m = toon(color); mesh(new THREE.SphereGeometry(.36, 36, 18, 0, 7, 0, Math.PI * .55), m, { line: .014, parent: head, at: [0, .27, -.02], scale: [1.08, .95, 1] }); mesh(new THREE.TorusGeometry(.45, .04, 12, 48), m, { line: .012, parent: head, at: [0, .24, -.02], rot: [Math.PI / 2, 0, 0], scale: [1.05, 1, .7] }); mesh(new THREE.CylinderGeometry(.392, .4, .07, 40), toon(0xa8483a), { parent: head, at: [0, .3, -.02], scale: [1.02, 1, .97] }); };
 export function oldHair(color) {
   return head => {
     const m = toon(color);

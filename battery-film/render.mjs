@@ -12,14 +12,19 @@ const draft = process.argv.includes('--draft'), dir = draft ? 'out/draft' : 'out
 const gpu = process.platform === 'darwin' && !process.argv.includes('--cpu');
 const b = await chromium.launch(gpu ? { channel: 'chromium', args: ['--use-angle=metal', '--ignore-gpu-blocklist'] } : { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function open() {
-  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+  const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('pageerror', e => { console.error('PAGE', e.message); process.exit(1); }); p.on('console', m => m.type() === 'error' && console.error('LOG', m.text()));
   await p.goto(`http://127.0.0.1:${srv.address().port}/src/index.html${draft ? '?q=.5' : ''}`); await p.waitForFunction('window.ready', null, { timeout: 30000 }); return p;
 }
 const grab = (p, t) => p.evaluate(t => { seek(t); return document.querySelector('body > canvas').toDataURL('image/jpeg', .96).split(',')[1]; }, t);
 fs.mkdirSync(dir, { recursive: true });
-const i = process.argv.indexOf('--still');
-if (i > 0) { const p = await open(); for (const t of process.argv[i + 1].split(',')) fs.writeFileSync(`out/still_${t}.jpg`, Buffer.from(await grab(p, +t), 'base64')); }
+const i = process.argv.indexOf('--still'), at = process.argv.indexOf('--shots');
+if (at > 0) { // one still from every shot, at this fraction of it: --shots .6
+  const k = +process.argv[at + 1], pages = await Promise.all([open(), open(), open()]), cuts = await pages[0].evaluate('cuts'); let next = 0; fs.mkdirSync('out/shots', { recursive: true });
+  await Promise.all(pages.map(async p => { while (next < cuts.length) { const n = next++, c = cuts[n]; fs.writeFileSync(`out/shots/${String(n + 1).padStart(2, '0')}.jpg`, Buffer.from(await grab(p, c.start + c.dur * k), 'base64')); } }));
+} else if (process.argv.includes('--peek')) { // --peek cast:0.5,ate:0.3 -> out/peek_cast.jpg
+  const p = await open(); for (const a of process.argv[process.argv.indexOf('--peek') + 1].split(',')) { const [id, u] = a.split(':'); fs.writeFileSync(`out/peek_${id}.jpg`, Buffer.from(await p.evaluate(([id, u]) => { peek(id, u); return document.querySelector('body > canvas').toDataURL('image/jpeg', .95).split(',')[1]; }, [id, +u]), 'base64')); }
+} else if (i > 0) { const p = await open(); for (const t of process.argv[i + 1].split(',')) fs.writeFileSync(`out/still_${t}.jpg`, Buffer.from(await grab(p, +t), 'base64')); }
 else {
   const began = Date.now(), pages = await Promise.all([open(), open(), open()]), [d, fps] = await pages[0].evaluate('[duration,fps]'), arg = (k, v) => process.argv.includes(k) ? +process.argv[process.argv.indexOf(k) + 1] : v, n = arg('--to', Math.round(d * fps)); let next = arg('--from', 0);
   await Promise.all(pages.map(async p => { while (next < n) { const f = next++; fs.writeFileSync(`${dir}/${String(f).padStart(5, '0')}.jpg`, Buffer.from(await grab(p, f / fps), 'base64')); } }));

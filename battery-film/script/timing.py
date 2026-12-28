@@ -29,7 +29,7 @@ async def fetch():
                         if m["type"] == "audio": a += m["data"]
                         elif m["type"] == "WordBoundary": w.append([m["offset"] / 1e7, (m["offset"] + m["duration"]) / 1e7])
                     return a, w
-                try: a, w = await asyncio.wait_for(get(), 10); assert a and w; f.write_bytes(a); j.write_text(json.dumps(w))
+                try: a, w = await asyncio.wait_for(get(), 30); assert a and w; f.write_bytes(a); j.write_text(json.dumps(w))
                 except Exception: await asyncio.sleep(.4)
             raise SystemExit("no voice for: " + en)
     return await asyncio.gather(*(one(l[0]) for l in LINES))
