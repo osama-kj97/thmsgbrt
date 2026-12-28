@@ -1,0 +1,27 @@
+# Shot checklist
+
+Every mistake found so far, turned into a rule. Check each shot at full size against this list before a full render.
+
+**Bodies and cloth**
+- Cloth shows the body under it (torso, knees, feet) and moves with breathing.
+- No limb, shirt or prop pokes through cloth, hair, or another body.
+- Hands rest on something or have a reason to be in the air.
+- Holding hands reads as one grip, not two overlapping sets of fingers.
+
+**Shapes**
+- Nothing ends in a flat cut: tails, limbs, hair and cables have rounded or tapered ends.
+- Cables run from a real plug to a real connector.
+
+**Sets**
+- Nothing floats. Stairs, fences and furniture belong to a building, floor or path.
+- A place exists before the story needs it (door, landing, steps, path, pavement).
+
+**Movement**
+- A planted foot does not slide, and feet land on the steps, not in them.
+- Someone is always alive: breathing, blinking or shifting weight.
+- A wave goes up and the face stays visible.
+
+**Text and story**
+- Numbers fit inside the battery, including 100%.
+- What one person gains, the other loses (kid + Grandpa = 55%).
+- Sound effects use the same times as the picture.

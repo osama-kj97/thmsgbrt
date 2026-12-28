@@ -10,19 +10,38 @@ export const ramp = (t, a, b) => ease((t - a) / (b - a));
 export const mix = (a, b, k) => a + (b - a) * k;
 export const pop = x => { x = clamp(x); return x === 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * 9); };
 
-const grad = new THREE.DataTexture(new Uint8Array([150, 215, 255, 255]), 4, 1, THREE.RedFormat);
+const grad = new THREE.DataTexture(new Uint8Array([172, 226, 255, 255]), 4, 1, THREE.RedFormat);
 grad.needsUpdate = true;
 
-export const toon = (color, o = {}) => new THREE.MeshToonMaterial({ color, gradientMap: grad, ...o });
-export const matte = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .92, ...o });
+// Hand-painted look: soft brush mottling that sticks to the object, and ink lines that swell and thin.
+const NOISE = `
+float h3(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
+function painted(m, amount) {
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;' + NOISE)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float brush = n3(vObj * vec3(3., 1.6, 3.)) * .5 + n3(vObj * vec3(9., 4., 9.) + 7.) * .32 + n3(vObj * vec3(34., 9., 34.)) * .18;
+        diffuseColor.rgb *= mix(vec3(1.), mix(vec3(.80, .78, .90), vec3(1.16, 1.13, 1.02), smoothstep(.2, .8, brush)), ${amount.toFixed(3)});`);
+  };
+  m.customProgramCacheKey = () => 'paint' + amount;
+  return m;
+}
+export const toon = (color, { paint = .75, ...o } = {}) => painted(new THREE.MeshToonMaterial({ color, gradientMap: grad, ...o }), paint);
+export const matte = (color, { paint = .8, ...o } = {}) => painted(new THREE.MeshStandardMaterial({ color, roughness: .92, ...o }), paint);
+export const boil = { value: 0 }; // the ink line is redrawn a few times a second, like cel animation
 
 const inkMats = new Map();
 function ink(width) {
   if (!inkMats.has(width)) {
     const m = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
     m.onBeforeCompile = s => {
-      s.vertexShader = s.vertexShader.replace('#include <begin_vertex>',
-        `vec3 transformed = position + normalize(normal) * ${width.toFixed(4)};`);
+      s.uniforms.boil = boil;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float boil;' + NOISE).replace('#include <begin_vertex>',
+        `vec3 transformed = position + normalize(normal) * ${width.toFixed(4)} * (.62 + .62 * n3(position * 5. + 3.) + .22 * n3(position * 11. + boil * 5.3));`);
     };
     m.customProgramCacheKey = () => 'ink' + width;
     inkMats.set(width, m);
@@ -70,7 +89,7 @@ export function badge(parent, at, size = .3) {
       const col = levelColor(n);
       g.fillStyle = '#1c1530'; g.fillRect(0, 0, 512, 300);
       g.globalAlpha = blink * .38; g.fillStyle = col; g.fillRect(0, 0, 512 * clamp(n / 100), 300);
-      g.globalAlpha = blink; g.fillStyle = col; g.font = '900 190px Inter, "DejaVu Sans", sans-serif';
+      g.globalAlpha = blink; g.fillStyle = col; g.font = (n >= 100 ? '900 158px' : '900 190px') + ' Inter, "DejaVu Sans", sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n + '%', 256, 160);
       g.globalAlpha = 1; c.tex.needsUpdate = true;
     },
@@ -116,12 +135,21 @@ function drawFace(c, f, style) {
 
 const LINE = .016;
 
+/** Tube whose radius follows r(u); used for tails and anything that must end in a rounded tip. */
+export function taper(pts, r, seg = 70) {
+  const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(c, seg, 1, 16), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i <= seg; i++) { const o = c.getPointAt(i / seg), k = Math.max(.0005, r(i / seg)); for (let j = 0; j <= 16; j++) { const n = i * 17 + j; v.fromBufferAttribute(p, n).sub(o).multiplyScalar(k).add(o); p.setXYZ(n, v.x, v.y, v.z); } }
+  return g;
+}
+
 export function character(parent, o) {
   const root = group(parent), body = group(root, [0, o.leg ?? .62, 0]);
-  const skin = toon(o.skin), top = toon(o.top), pants = toon(o.pants), shoe = toon(o.shoe);
+  const skin = toon(o.skin, { paint: .3 }), top = toon(o.top), pants = toon(o.pants), shoe = toon(o.shoe);
   // torso: a soft bean, wider at the hem
   mesh(new THREE.LatheGeometry([[0, 0], [.2, 0], [.27, .05], [.27, .2], [.23, .42], [.13, .56], [0, .58]]
     .map(p => new THREE.Vector2(...p)), 36), top, { line: LINE, parent: body, scale: [1, 1, .82] });
+  mesh(new THREE.TorusGeometry(.135, .038, 12, 30), top, { line: .012, parent: body, at: [0, .53, 0], rot: [Math.PI / 2, 0, 0], scale: [1, .9, 1] });
+  mesh(new THREE.TorusGeometry(.252, .032, 12, 40), top, { line: .012, parent: body, at: [0, .035, 0], rot: [Math.PI / 2, 0, 0], scale: [1, .82, 1] });
   const neck = group(body, [0, .53, 0]);
   const head = group(neck, [0, .36, 0]);
   mesh(ball(.4), skin, { line: LINE, parent: head, scale: [1.08, .96, .94] });
@@ -138,17 +166,22 @@ export function character(parent, o) {
     const el = group(sh, [0, -.27, 0]);
     mesh(pill(.07, .17), top, { line: LINE, parent: el, at: [0, -.1, 0] });
     const hand = group(el, [0, -.27, 0]);
-    mesh(ball(.085), skin, { line: LINE, parent: hand });
-    mesh(pill(.028, .05), skin, { line: .012, parent: hand, at: [-s * .07, .02, .03], rot: [0, 0, s * .8] });
-    return { sh, el, hand, s };
+    mesh(new THREE.TorusGeometry(.066, .024, 10, 24), top, { line: .011, parent: el, at: [0, -.205, 0], rot: [Math.PI / 2, 0, 0] });
+    mesh(ball(.078), skin, { line: LINE, parent: hand, scale: [.85, 1, 1] });
+    const fingers = group(hand);
+    for (const z of [-.045, 0, .045]) mesh(pill(.028, .05), skin, { line: .011, parent: fingers, at: [0, -.078, z], rot: [z * 4, 0, 0] });
+    mesh(pill(.026, .045), skin, { line: .011, parent: fingers, at: [-s * .055, -.012, .055], rot: [.5, 0, s * .7] });
+    return { sh, el, hand, fingers, s };
   });
   const legs = [-1, 1].map(s => {
     const hip = group(body, [s * .12, .04, 0]);
     mesh(pill(.09, .2), pants, { line: LINE, parent: hip, at: [0, -.14, 0] });
     const knee = group(hip, [0, -.29, 0]);
     mesh(pill(.08, .16), pants, { line: LINE, parent: knee, at: [0, -.1, 0] });
-    mesh(box(.17, .12, .29, .055), shoe, { line: LINE, parent: knee, at: [0, -.27, .05] });
-    return { hip, knee };
+    const ankle = group(knee, [0, -.27, 0]);
+    mesh(box(.17, .12, .29, .055), shoe, { line: LINE, parent: ankle, at: [0, 0, .05] });
+    mesh(box(.178, .035, .3, .015), toon(o.sole ?? 0xb5432a), { line: .008, parent: ankle, at: [0, -.045, .05] });
+    return { hip, knee, ankle };
   });
   const bat = badge(body, [0, .27, .245], .3);
   let key = '';
@@ -163,7 +196,25 @@ export function character(parent, o) {
     arm(i, fwd, side = .12, elbow = .15) {
       const a = arms[i]; a.sh.rotation.set(-fwd, 0, a.s * side); a.el.rotation.x = -elbow;
     },
-    leg(i, fwd, knee = 0) { legs[i].hip.rotation.x = -fwd; legs[i].knee.rotation.x = knee; },
+    leg(i, fwd, knee = 0) { legs[i].hip.rotation.x = -fwd; legs[i].knee.rotation.x = knee; legs[i].ankle.rotation.x = 0; },
+    /** put foot i at (fwd, up) from the ground point under the body; the knee solves itself */
+    foot(i, fwd, up, toe = 0) {
+      const a = .29, b = .27, pitch = body.rotation.x, F = fwd, U = up + .062 - (body.position.y + .04);
+      const D = clamp(Math.hypot(F, U), .08, a + b - .003), flex = Math.PI - Math.acos((a * a + b * b - D * D) / (2 * a * b));
+      const phi = Math.atan2(F, -U) + Math.acos(clamp((a * a + D * D - b * b) / (2 * a * D), -1, 1)), l = legs[i];
+      l.hip.rotation.x = -phi - pitch; l.knee.rotation.x = flex; l.ankle.rotation.x = phi - flex + toe;
+    },
+    /** walk over a list of footholds {d, y}: a planted foot never slides. Returns body distance and height. */
+    steps(holds, n, armAmp = .4) {
+      const k = clamp(Math.floor(n), 1, holds.length - 2), f = clamp(n - k), e = ease(f), P = holds;
+      const d = mix((P[k - 1].d + P[k].d) / 2, (P[k].d + P[k + 1].d) / 2, f), y = mix((P[k - 1].y + P[k].y) / 2, (P[k].y + P[k + 1].y) / 2, e);
+      body.position.y = .565 + Math.sin(f * Math.PI) * .035; body.position.x = (k % 2 ? 1 : -1) * Math.sin(f * Math.PI) * .018;
+      const st = k % 2, sw = 1 - st;
+      this.foot(st, P[k].d - d, P[k].y - y);
+      this.foot(sw, mix(P[k - 1].d, P[k + 1].d, e) - d, mix(P[k - 1].y, P[k + 1].y, ease(f * 1.15)) + Math.sin(f * Math.PI) * .13 - y, Math.sin(f * Math.PI * 2) * .35);
+      const s = Math.cos(f * Math.PI) * (st ? 1 : -1); this.arm(0, -s * armAmp, .1, .3); this.arm(1, s * armAmp, .1, .3);
+      return { d, y };
+    },
     walk(ph, amp = .6) {
       for (const i of [0, 1]) {
         const s = Math.sin(ph + i * Math.PI), c = Math.cos(ph + i * Math.PI);
@@ -194,6 +245,7 @@ export function oldHair(color) {
     // flat cap
     const cap = toon(0x5d7a5a);
     mesh(new THREE.SphereGeometry(.42, 36, 16, 0, 7, 0, Math.PI * .5), cap, { line: .014, parent: head, at: [0, .15, -.01], scale: [1.08, .68, 1.04] });
+    mesh(new THREE.TorusGeometry(.405, .035, 12, 44), cap, { line: .012, parent: head, at: [0, .165, -.01], rot: [Math.PI / 2, 0, 0], scale: [1.08, 1.03, 1] });
     mesh(box(.52, .045, .26, .02), cap, { line: .012, parent: head, at: [0, .18, .4], rot: [.22, 0, 0] });
     // moustache, clear of the drawn mouth
     for (const s of [-1, 1]) mesh(pill(.04, .09), m, { line: .011, parent: head, at: [s * .075, -.125, .345], rot: [0, 0, s * 1.2], scale: [1, 1, .7] });
@@ -211,9 +263,14 @@ export function cat(parent) {
     mesh(new THREE.TorusGeometry(.038, .009, 8, 20, Math.PI), new THREE.MeshBasicMaterial({ color: INK }), { parent: head, at: [s * .085, .02, .19], rot: [0, s * .3, Math.PI], shadow: false });
   }
   mesh(ball(.02), toon(0xe58a94), { parent: head, at: [0, -.03, .215], shadow: false });
-  const tailCurve = new THREE.CatmullRomCurve3([[-.36, .12, .05], [-.52, .09, .22], [-.3, .08, .38], [0, .08, .4]].map(p => new THREE.Vector3(...p)));
-  mesh(new THREE.TubeGeometry(tailCurve, 30, .055, 12), fur, { line: .013, parent: root });
-  mesh(ball(.056), fur, { line: .013, parent: root, at: [0, .08, .4] });
+  // fluffy tail: thin at the root, fullest near the end, closing to a soft point
+  const tail = [[-.32, .14, .0], [-.5, .1, .14], [-.46, .09, .34], [-.22, .08, .45], [.06, .085, .45], [.2, .13, .47]];
+  mesh(taper(tail, u => (.045 + .035 * Math.sin(Math.min(1, u * 1.15) * Math.PI * .62)) * Math.sqrt(1 - Math.pow(clamp((u - .6) / .4), 2.4))), fur, { line: .012, parent: root });
+  for (const x of [.24, .42]) mesh(ball(.062), pale, { line: .011, parent: root, at: [x + .06, .055, .38], scale: [1, .7, 1.35] });
+  for (const s of [-1, 1]) {
+    mesh(new THREE.ConeGeometry(.045, .09, 16), toon(0xe58a94), { parent: head, at: [s * .128, .185, .042], rot: [0, 0, -s * .28], shadow: false });
+    for (const k of [-1, 0, 1]) mesh(new THREE.CylinderGeometry(.0035, .002, .2, 6), new THREE.MeshBasicMaterial({ color: INK }), { parent: head, at: [s * .2, -.05 + k * .025, .17], rot: [0, 0, Math.PI / 2 + s * k * .2], shadow: false });
+  }
   const bat = badge(root, [-.08, .3, .3], .27); bat.root.rotation.x = -.3;
   return { root, head, bat };
 }

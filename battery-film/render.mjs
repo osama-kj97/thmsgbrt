@@ -7,11 +7,11 @@ const srv = http.createServer((q, r) => { const f = path.join(root, path.normali
 await new Promise(r => srv.once('listening', r));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function open() {
-  const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
+  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   p.on('pageerror', e => console.error('PAGE', e.message)); p.on('console', m => m.type() === 'error' && console.error('LOG', m.text()));
   await p.goto(`http://127.0.0.1:${srv.address().port}/src/index.html`); await p.waitForFunction('window.ready', null, { timeout: 30000 }); return p;
 }
-const grab = (p, t) => p.evaluate(t => { seek(t); return document.querySelector('canvas').toDataURL('image/jpeg', .96).split(',')[1]; }, t);
+const grab = (p, t) => p.evaluate(t => { seek(t); return document.querySelector('body > canvas').toDataURL('image/jpeg', .96).split(',')[1]; }, t);
 fs.mkdirSync('out/frames', { recursive: true });
 const i = process.argv.indexOf('--still');
 if (i > 0) { const p = await open(); for (const t of process.argv[i + 1].split(',')) fs.writeFileSync(`out/still_${t}.jpg`, Buffer.from(await grab(p, +t), 'base64')); }

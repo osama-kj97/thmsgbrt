@@ -10,5 +10,6 @@ Everything on screen is code (three.js). The picture is timed from the narration
     node render.mjs            # all frames -> out/frames
     ffmpeg -framerate 25 -i out/frames/%05d.jpg -i out/mix.wav -c:v libx264 -crf 17 -pix_fmt yuv420p -af loudnorm=I=-14:TP=-1.5 out/battery-pilot.mp4
 
+- `CHECKLIST.md`: mistakes already made, checked on every shot
 - `src/kit.js`: characters, faces, battery badge, props
 - `src/film.js`: the two sets and the six shots

@@ -17,14 +17,16 @@ for i in range(int(S["grandpa"]["start"]/beat)):
     c=ch[(i//8)%4]; add(mus,i*beat,tone(hz(c[[0,2,3,1,2,3,1,2][i%8]]+(12 if i%8 else 0)),.9,5),.10)
 for k,m in enumerate([65,64,60,57]): add(mus,S["grandpa"]["start"]+.25+k*.62,tone(hz(m),2,1.8),.13)
 b=S["bed"]; add(fx,b["dur"]*.6,sweep(280,900,.25),.16)
-g=S["badge"]; h=g["start"]+g["dur"]*.72
+g=S["badge"]; h=g["start"]+3.0
 for k in range(3): add(fx,h+k*.17,tone(330-k*40,.2,14),.24)
 c=S["cat"]
 t=np.arange(int(2.9*R))/R; add(fx,c["start"]+.2,np.convolve(rng.normal(size=len(t)),np.ones(120)/120,"same")*(.5+.5*np.sin(2*np.pi*24*t))*np.sin(np.pi*t/2.9),.7)
 add(fx,c["start"]+.05,tone(880,.5,7),.12); add(fx,c["start"]+.17,tone(1320,.6,6),.12)
-w=S["walk"]; q=np.pi/9.5; x=q/2
-while x<w["dur"]: add(fx,w["start"]+x,thud(),.35); x+=q
-for k in (.42,.8): add(fx,w["start"]+w["dur"]*k,sweep(620,240,.28),.28)
+w=S["walk"]; CUT=3.04  # same step and cut times as film.js
+for a,z in ((0,CUT),(CUT,w["dur"])):
+    x=a+.37
+    while x<z-.05: add(fx,w["start"]+x,thud(),.4); x+=.37
+for k in (1.95,CUT+.95): add(fx,w["start"]+k,sweep(620,240,.28),.28)
 n=S["bench"]
 for k in range(9): add(fx,n["start"]+n["dur"]*(.5+.38*k/9),tone(hz(65+[0,2,4,7,9,12,14,16,19][k]),.35,9),.11)
 p=S["grandpa"]
