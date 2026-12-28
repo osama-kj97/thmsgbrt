@@ -79,8 +79,10 @@ const cloth = (nx, nz, mat, line) => { const g = new THREE.PlaneGeometry(1, 1, n
 const gauss = (x, w) => Math.exp(-x * x / (w * w));
 function clothY(x, z, up, breath) {
   const dz = z - MID, d = x - HIP;
-  const torso = mix(.56 + breath * .02 + Math.max(0, -d) * .3, .27, up) * gauss(dz, mix(.33, .3, up)) * (1 - ramp(d, -.05, .34));        // belly, or lap when sitting
-  const legs = Math.max(gauss(dz - .13, .125), gauss(dz + .13, .125)) * .235 * ramp(d, -.05, .2) * (1 - ramp(d, .56, .72));
+  // lying: a low, round mound as wide as the body, easing down into the legs. sitting: just the lap
+  const lying = (.42 + breath * .014 + Math.max(0, -d) * .2) * Math.exp(-Math.pow(dz / .37, 4)) * (1 - .55 * ramp(d, -.05, .5)) * (1 - ramp(d, .3, .75));
+  const lap = .27 * gauss(dz, .3) * (1 - ramp(d, -.05, .34)), torso = mix(lying, lap, up);
+  const legs = Math.max(gauss(dz - .13, .14), gauss(dz + .13, .14)) * .235 * ramp(d, -.05, .2) * (1 - ramp(d, .56, .72));
   const feet = Math.max(gauss(dz - .14, .115), gauss(dz + .14, .115)) * .31 * gauss(d - .56, .115);
   const folds = .013 * Math.sin(x * 9 + dz * 5 + Math.sin(dz * 7) * 1.4) + .009 * Math.sin(dz * 17 - x * 6);
   return .675 + Math.max(torso, legs, feet) + folds;
@@ -99,7 +101,7 @@ function drape(c, x0, x1, lift, up, breath) {
   p.needsUpdate = true; c.g.computeVertexNormals();
 }
 const quilt = cloth(80, 72, toon(0x3f6fb5, { side: THREE.DoubleSide }), .016), sheet = cloth(12, 72, toon(0xffdf9a, { side: THREE.DoubleSide }), .014);
-const setBlanket = (up, breath) => { const e = mix(-1.25, -1.36, up); drape(quilt, e + .05, .02, 0, up, breath); drape(sheet, e, e + .24, .022, up, breath); };
+const setBlanket = (up, breath, tuck = 0) => { const e = mix(mix(-1.27, -1.56, tuck), -1.36, up); drape(quilt, e + .05, .02, 0, up, breath); drape(sheet, e, e + .24, .022, up, breath); };
 // nightstand, lamp, poster, outlet
 mesh(box(.6, .62, .55, .05), toon(0xa9603f), { at: [.62, .31, -1.35], line: .014, parent: room });
 // plant on the chest of drawers
@@ -254,11 +256,12 @@ const DOWN = [[-3.45, .64], [-3.2, .64], [-2.95, .64], [-2.62, .48], [-2.3, .32]
 const OUT = [...holds(-4.4, .3, 5, .64), { d: -2.95, y: .64 }, { d: -2.95, y: .64 }, { d: -2.95, y: .64 }];
 const FACE = -.55; // in the bedroom the kid sits facing +x; this turns the head to camera
 
-function inBed(up, br) {
+/** tuck = 1: blanket up to the chin, arms and battery underneath */
+function inBed(up, br, tuck = 0) {
   kidBed.body.position.set(0, 0, 0);
-  kidBed.root.rotation.set(0, Math.PI / 2, 0); kidBed.body.rotation.set(mix(-1.27, -.06, up) - br * .008, 0, 0); kidBed.body.scale.set(1, 1, 1 + br * .02);
+  kidBed.root.rotation.set(0, Math.PI / 2, 0); kidBed.body.rotation.set(mix(-1.35, -.06, up) - br * .008, 0, 0); kidBed.body.scale.set(1, 1, 1 + br * .02);
   for (const i of [0, 1]) kidBed.arm(i, mix(.03, .42, up), mix(.36, .16, up), mix(.02, .55, up));
-  kidBed.head.rotation.set(mix(.1, .05, up), FACE, 0); setBlanket(clamp(up, 0, 1.15), br); kidBed.bat.set('zz');
+  kidBed.head.rotation.set(mix(.1, .05, up), FACE, 0); setBlanket(clamp(up, 0, 1.15), br, tuck); kidBed.bat.set('zz'); kidBed.arms.forEach(a => a.sh.visible = !tuck); kidBed.bat.root.visible = !tuck;
 }
 function seated(c, x, turn) { c.root.position.set(x, 0, -.5); c.root.rotation.y = turn; c.body.position.set(0, .56, 0); for (const i of [0, 1]) c.leg(i, 1.5, 1.45); c.arm(0, .5, .1, .8); c.arm(1, .5, .1, .8); }
 function onBench(t, reach, pct) {
@@ -273,14 +276,14 @@ const flow = (t, on) => sparks.forEach((s, i) => { const k = (t * 1.6 + i / 7) %
 /** One clear action per shot. t = seconds inside the shot, d = its length. The camera is locked unless the shot is about a push. */
 const SHOTS = {
   sleep(t) {
-    const br = Math.sin(t * 4.2 - 1.2), popAt = 1.28, r = .035 + .07 * clamp(br * .5 + .5) + .015 * t; inBed(0, br * 1.6);
+    const br = Math.sin(t * 4.2 - 1.2), popAt = 1.28, r = .035 + .07 * clamp(br * .5 + .5) + .015 * t; inBed(0, br * 1.6, 1);
     kidBed.head.rotation.x = .1 + br * .03; kidBed.head.rotation.z = br * .02;
     const jolt = spring(t, popAt, .3); kidBed.face({ open: t > popAt ? 1.1 : 0, mouth: t > popAt ? -.2 : .5, talk: t > popAt ? .35 : Math.max(0, br) * .4, lift: jolt }); kidBed.hair.scale.y = 1 + wobble(t, popAt) * .1;
     bubble.visible = t < popAt; bubble.scale.setScalar(r); bubble.position.set(-.11 - r * .35, -.15 - r * .25, .33 + r * .6);
     shoot([-.25, 1.85, 1.95], [-1.5, .86, -.5], 36); bubble.rotation.set(0, 0, 0); rim.lookAt(cam.position);
   },
   phone(t) {
-    inBed(0, 0); const buzz = [[.05, .4], [.55, .9]].find(([a, b]) => t > a && t < b), hop = buzz ? Math.abs(Math.sin(t * 38)) : 0;
+    inBed(0, 0, 1); const buzz = [[.05, .4], [.55, .9]].find(([a, b]) => t > a && t < b), hop = buzz ? Math.abs(Math.sin(t * 38)) : 0;
     phone.position.set(.12 + Math.floor(t * 9) * .008 * (t < .9 ? 1 : 0) + (t >= .9 ? .064 : 0), .6 + hop * .035, .06); phone.rotation.set(-.12, .3, buzz ? Math.sin(t * 76) * .09 : wobble(t, .9) * .05);
     const peek = spring(t, .62, .35); kidBed.head.rotation.set(.1 + peek * .28, FACE - .35 - peek * .2, 0); // rises off the pillow, eyes on the noise
     kidBed.face({ open: blinkAt(t, 1.1) * mix(.35, 1.05, peek), look: [-.5, -.5], mouth: -.3, brow: .5 - peek * .5, lift: peek }); kidBed.hair.scale.y = 1 + wobble(t, .62) * .08;

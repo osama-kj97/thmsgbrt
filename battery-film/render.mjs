@@ -1,3 +1,4 @@
+// --from 0 --to 268: only these frames, keeping the rest from the last render
 // node render.mjs                 -> out/frames (all frames, 3 browser pages in parallel)
 // node render.mjs --still 1,3.5   -> out/still_*.png
 // --draft: quarter-size frames in out/draft, for checking movement quickly
@@ -10,7 +11,7 @@ const draft = process.argv.includes('--draft'), dir = draft ? 'out/draft' : 'out
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function open() {
   const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
-  p.on('pageerror', e => console.error('PAGE', e.message)); p.on('console', m => m.type() === 'error' && console.error('LOG', m.text()));
+  p.on('pageerror', e => { console.error('PAGE', e.message); process.exit(1); }); p.on('console', m => m.type() === 'error' && console.error('LOG', m.text()));
   await p.goto(`http://127.0.0.1:${srv.address().port}/src/index.html${draft ? '?q=.5' : ''}`); await p.waitForFunction('window.ready', null, { timeout: 30000 }); return p;
 }
 const grab = (p, t) => p.evaluate(t => { seek(t); return document.querySelector('body > canvas').toDataURL('image/jpeg', .96).split(',')[1]; }, t);
@@ -18,7 +19,7 @@ fs.mkdirSync(dir, { recursive: true });
 const i = process.argv.indexOf('--still');
 if (i > 0) { const p = await open(); for (const t of process.argv[i + 1].split(',')) fs.writeFileSync(`out/still_${t}.jpg`, Buffer.from(await grab(p, +t), 'base64')); }
 else {
-  const pages = await Promise.all([open(), open(), open()]), [d, fps] = await pages[0].evaluate('[duration,fps]'), n = Math.round(d * fps); let next = 0;
+  const pages = await Promise.all([open(), open(), open()]), [d, fps] = await pages[0].evaluate('[duration,fps]'), arg = (k, v) => process.argv.includes(k) ? +process.argv[process.argv.indexOf(k) + 1] : v, n = arg('--to', Math.round(d * fps)); let next = arg('--from', 0);
   await Promise.all(pages.map(async p => { while (next < n) { const f = next++; fs.writeFileSync(`${dir}/${String(f).padStart(5, '0')}.jpg`, Buffer.from(await grab(p, f / fps), 'base64')); } }));
   console.log(n, 'frames');
 }

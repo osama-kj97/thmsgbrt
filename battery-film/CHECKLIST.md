@@ -4,6 +4,7 @@ Every mistake found so far, turned into a rule. Check each shot at full size aga
 
 **Bodies and cloth**
 - Cloth shows the body under it (torso, knees, feet) and moves with breathing.
+- Cloth over a lying body is one low, round mound: no peaks, no tents. Fix poking by reshaping the pose, not by lifting the cloth.
 - No limb, shirt or prop pokes through cloth, hair, or another body.
 - Hands rest on something or have a reason to be in the air.
 - Holding hands reads as one grip, not two overlapping sets of fingers.
