@@ -1,0 +1,1 @@
+{"name":"battery-film","private":true,"type":"module","scripts":{"render":"node render.mjs"},"dependencies":{"three":"0.188.0"}}

@@ -1,0 +1,48 @@
+{
+ "fps": 25,
+ "duration": 23.04,
+ "shots": [
+  {
+   "id": "bed",
+   "start": 0,
+   "dur": 2.96,
+   "voice": 2.616,
+   "text": "What if you ran on a battery, just like your phone?"
+  },
+  {
+   "id": "badge",
+   "start": 2.96,
+   "dur": 4.4,
+   "voice": 4.032,
+   "text": "You slept eight hours. You should be at a hundred percent. You're at nine."
+  },
+  {
+   "id": "cat",
+   "start": 7.36,
+   "dur": 3.36,
+   "voice": 2.664,
+   "text": "Because at midnight, your cat found the charger."
+  },
+  {
+   "id": "walk",
+   "start": 10.72,
+   "dur": 5.0,
+   "voice": 4.608,
+   "text": "Now everything costs you. Stairs, two percent. Waving at the neighbor, four."
+  },
+  {
+   "id": "bench",
+   "start": 15.72,
+   "dur": 3.56,
+   "voice": 3.048,
+   "text": "Then Grandpa takes your hand. And your number goes up."
+  },
+  {
+   "id": "grandpa",
+   "start": 19.28,
+   "dur": 3.76,
+   "voice": 1.872,
+   "text": "His goes down."
+  }
+ ]
+}
