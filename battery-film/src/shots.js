@@ -54,7 +54,7 @@ const SLOT = .85, LINE = new Map([[0, kid], [1, grandpa], [-1, neighbor], [-5, b
 const lineX = k => .6 + k * SLOT;
 function chain(t, squeeze = 0) { for (const [k, c] of LINE) { stand(c, lineX(k), .3); for (const i of [0, 1]) { c.arm(i, .04, .43 + squeeze * .03, .08); c.arms[i].fingers.visible = false; c.arms[i].hand.scale.setScalar(1.12 + squeeze * .14); } breathe(c, t + k); c.face({ mouth: .4, open: ((t * .7 + k * .37) % 1) < .05 ? 0 : 1 }); } }
 const frozen = c => c.face({ open: 1.05, mouth: 1, lift: .7, look: [.45, 0] });
-function perch(t, x, y, z) { pigeon.position.set(x, y, z); pigeon.rotation.set(0, .5, 0); pigeonHead.rotation.set(0, Math.floor(t * 2.3) % 2 ? .7 : -.5, 0); pigeonHead.position.y = .17 + Math.abs(Math.sin(t * 9)) * .012; wings.forEach((w, i) => w.rotation.x = (i ? 1 : -1) * 1.2); }
+function perch(t, x, y, z) { pigeon.position.set(x, y - (CALM ? .2 : 0), z); pigeon.rotation.set(0, .5, 0); pigeonHead.rotation.set(0, Math.floor(t * 2.3) % 2 ? .7 : -.5, 0); pigeonHead.position.y = .17 + Math.abs(Math.sin(t * 9)) * .012; wings.forEach((w, i) => w.rotation.x = (i ? 1 : -1) * 1.2); }
 function statue(t) { stand(busman, -3.65, .4, .15); busman.arm(0, 1.25, -.25, 1.15); busman.arm(1, .1, .1, .1); busman.head.rotation.set(.3, -.25, 0); busman.leg(1, .25, .1); busman.bat.set(0, .5); busman.face({ open: .8, look: [-.3, -.7], mouth: -.1 }); perch(t, -3.64, 2.09, .38); }
 
 /** One clear action per shot. t = seconds inside the shot, d = its length. The camera is locked unless the shot is about a push. */
@@ -211,7 +211,7 @@ const SHOTS = {
   },
   yawns(t) {
     queue(); friends.forEach((c, i) => { const at = .1 + (11 - i) * .22, y = Math.sin(clamp((t - at) / .7) * Math.PI), tired = ramp(t, at + .3, at + .7); c.bat.set(33 + (i * 17) % 41); c.head.rotation.set(-.25 * y + .2 * tired, .35, .12 * y); c.body.rotation.x = .12 * tired; squash(c, -.04 * y + .03 * tired); if (y > .1) c.arm(1, 1.9 * y, .1, 1.5 * y); c.face({ open: y > .3 ? 0 : mix(.95, .45, tired), mouth: -.2, talk: y * 1.1, look: [.2, -.3 * tired] }); });
-    shoot([5.55, 1.65, 1.5], [2.7, 1.2, -.75], 40);
+    shoot([5.55, 1.6, 1.6], [2.7, .9, -.75], 42);
   },
   full(t, d) {
     const hit = .34, x = 5.9, j = clamp((t - hit) / .5), up = Math.sin(j * Math.PI), land = wobble(t, hit + .5); stand(kid, x, .1, -.05); kid.root.position.y = up * .42; const low = antic(t, hit, .2), glee = spring(t, hit, .3);
