@@ -4,11 +4,11 @@ From watching all 1,500 frames (25 fps) of the first minute of the reference vid
 Movement is the average speed of the fastest-moving parts, camera removed, at 1280 px wide.
 The automatic cut finder found 40 shots and may be off by one or two.
 
-| | Reference | Our v2 | Our v3 (draft) |
+| | Reference | Our v2 | Our v3 |
 |---|---|---|---|
 | Typical shot length | 1.3 s | 3.0 s | 1.4 s |
-| Shots with a locked camera | about half | none | most |
-| Character movement | 10.9 px/frame | 3.3 px/frame | see the render check |
+| Shots with a locked camera | 53% | none | 71% |
+| Character movement | 10.9 px/frame | 3.3 px/frame | 8.3 px/frame |
 
 ## Rules we take from it
 1. **The character moves, the camera waits.** A push is saved for a reveal and lasts about 0.4 s.
