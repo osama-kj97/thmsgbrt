@@ -7,14 +7,14 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const root = import.meta.dirname, type = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const f = path.join(root, path.normalize(decodeURI(q.url.split('?')[0]))); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': type[path.extname(f)] ?? 'application/octet-stream' }); r.end(b); }); }).listen(0, '127.0.0.1');
 await new Promise(r => srv.once('listening', r));
-const draft = process.argv.includes('--draft'), dir = draft ? 'out/draft' : 'out/frames';
+const has = f => process.argv.includes(f), draft = has('--draft'), calm = has('--calm'), dir = `out/${draft ? 'draft' : 'frames'}${calm ? '-calm' : ''}`, query = '?' + [draft && 'q=.5', calm && 'look=calm'].filter(Boolean).join('&'); // --calm: the quieter look
 // a Mac draws on its graphics chip; a server without one draws on the processor. --cpu forces the second way
 const gpu = process.platform === 'darwin' && !process.argv.includes('--cpu');
 const b = await chromium.launch(gpu ? { channel: 'chromium', args: ['--use-angle=metal', '--ignore-gpu-blocklist'] } : { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function open() {
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
   p.on('pageerror', e => { console.error('PAGE', e.message); process.exit(1); }); p.on('console', m => m.type() === 'error' && console.error('LOG', m.text()));
-  await p.goto(`http://127.0.0.1:${srv.address().port}/src/index.html${draft ? '?q=.5' : ''}`); await p.waitForFunction('window.ready', null, { timeout: 30000 }); return p;
+  await p.goto(`http://127.0.0.1:${srv.address().port}/src/index.html${query}`); await p.waitForFunction('window.ready', null, { timeout: 30000 }); return p;
 }
 const grab = (p, t) => p.evaluate(t => { seek(t); return document.querySelector('body > canvas').toDataURL('image/jpeg', .96).split(',')[1]; }, t);
 fs.mkdirSync(dir, { recursive: true });

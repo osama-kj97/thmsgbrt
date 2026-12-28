@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export const INK = 0x3a1f2b;
+/** ?look=calm: smaller heads and eyes, quieter color and captions */
+export const CALM = new URLSearchParams(location.search).get('look') === 'calm', EYE = CALM ? .74 : 1;
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const ease = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 export const out = x => 1 - Math.pow(1 - clamp(x), 3);
@@ -108,21 +110,21 @@ function drawFace(c, f, style) {
   const line = '#3a1f2b';
   for (const s of [-1, 1]) {
     const open = Array.isArray(f.open) ? f.open[(s + 1) / 2] : f.open; // [left, right] for a wink
-    const x = 256 + s * 92, y = 236, ry = 62 * Math.max(.06, open);
+    const x = 256 + s * 92, y = 236, ry = 62 * EYE * Math.max(.06, open);
     if (open < .28) {
       g.strokeStyle = line; g.lineWidth = 13; g.beginPath(); if (f.talk > .05 && f.mouth > .5) g.arc(x, y + 22, 40, Math.PI * 1.13, Math.PI * 1.87); else g.arc(x, y - 6, 38, .25 * Math.PI * .6, Math.PI * .87); g.stroke(); // laughing eyes curve up, resting eyes curve down
     } else {
-      g.save(); g.beginPath(); g.ellipse(x, y, 44, ry, 0, 0, 7); g.fillStyle = '#fff'; g.fill();
+      g.save(); g.beginPath(); g.ellipse(x, y, 44 * EYE, ry, 0, 0, 7); g.fillStyle = '#fff'; g.fill();
       g.lineWidth = 11; g.strokeStyle = line; g.stroke(); g.clip();
-      g.fillStyle = line; g.beginPath(); g.ellipse(x + f.look[0] * 17, y - f.look[1] * 20, 24, 31, 0, 0, 7); g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.arc(x + f.look[0] * 17 + 9, y - f.look[1] * 20 - 12, 9, 0, 7); g.fill();
+      g.fillStyle = line; g.beginPath(); g.ellipse(x + f.look[0] * 17 * EYE, y - f.look[1] * 20 * EYE, 24 * EYE, 31 * EYE, 0, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(x + (f.look[0] * 17 + 9) * EYE, y - (f.look[1] * 20 + 12) * EYE, 9 * EYE, 0, 7); g.fill();
       g.restore();
     }
     g.strokeStyle = style.brow; g.lineWidth = 19; g.beginPath();
     const by = 142 - f.lift * 22;
     g.moveTo(x - s * 40, by + f.brow * 24); g.quadraticCurveTo(x, by - 14, x + s * 44, by - f.brow * 16); g.stroke();
   }
-  g.fillStyle = style.cheek; g.globalAlpha = .5;
+  g.fillStyle = style.cheek; g.globalAlpha = CALM ? .15 : .5;
   for (const s of [-1, 1]) { g.beginPath(); g.ellipse(256 + s * 158, 318, 34, 22, 0, 0, 7); g.fill(); }
   g.globalAlpha = 1; g.strokeStyle = line; g.lineWidth = 12;
   if (f.talk > .05 && f.mouth > .5) { // a laugh: wide at the top, with a tongue
@@ -158,7 +160,7 @@ export function character(parent, o) {
   mesh(new THREE.TorusGeometry(.135, .038, 12, 30), top, { line: .012, parent: body, at: [0, .53, 0], rot: [Math.PI / 2, 0, 0], scale: [1, .9, 1] });
   mesh(new THREE.TorusGeometry(.252, .032, 12, 40), top, { line: .012, parent: body, at: [0, .035, 0], rot: [Math.PI / 2, 0, 0], scale: [1, .82, 1] });
   const neck = group(body, [0, .53, 0]);
-  const head = group(neck, [0, .36, 0]);
+  const head = group(neck, [0, CALM ? .3 : .36, 0]); if (CALM) head.scale.setScalar(.78);
   mesh(ball(.4), skin, { line: LINE, parent: head, scale: [1.08, .96, .94] });
   for (const s of [-1, 1]) mesh(ball(.085), skin, { line: LINE, parent: head, at: [s * .43, -.03, 0], scale: [.7, 1, .8] });
   const face = canvasTex(512, 512);

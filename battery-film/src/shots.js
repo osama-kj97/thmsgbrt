@@ -1,6 +1,6 @@
-// The film: 44 shots, 1080x1920. seek(t) draws any moment from scratch, so frames can render in any order.
+// The film: 46 shots, 1080x1920. seek(t) draws any moment from scratch, so frames can render in any order.
 // Cut times come from timeline.json, which is made from the narration.
-import { mix, clamp, ramp, ease, out, pop, boil, badge } from './kit.js';
+import { CALM, mix, clamp, ramp, ease, out, pop, boil, badge } from './kit.js';
 import { noodle, stump, gulpBall, THREE, renderer, pen, paper, vig, cam, shoot, mix3, W, H, room, street, school, hall, sunR, setBlanket, HIP, MID, phone, phoneScreen, phoneDay, phoneNight, pane, morning, midnight, shade, kidBed, kitty, catCable, catPlug, catCurve, nightCable, nightPlug, holdCable, bubble, rim, beads, glow, homeDoor, trees, clouds, leaves, neighbor, kid, grandpa, sparks, cost, busman, pigeon, pigeonHead, wings, schoolDoors, friends, ring, burst, daylight, setClock } from './world.js';
 
 const T = await (await fetch('../timeline.json')).json(), CUTS = T.shots;
@@ -104,8 +104,8 @@ const SHOTS = {
     shoot([-.6, 2.05, 3.1], [-1.05, .97, -.4], 48);
   },
   ate(t, d) {
-    const b = Math.sin(t * 3.4), end = .62, k = clamp(t / end), chew = t < end ? Math.sin(t * 42) : 0, gulp = clamp((t - end - .04) / .26), smug = spring(t, end + .22, .25); inBed(1, b);
-    kidBed.bat.set(9); kidBed.head.rotation.set(.1, -.45, 0); kidBed.body.rotation.x = .12; kidBed.face({ open: 1.25, look: [.2, -.5], lift: 1, brow: -.6, mouth: -.3, talk: .7 });
+    const b = Math.sin(t * 3.4), end = .62, k = clamp(t / end), chew = t < end ? Math.sin(t * 42) : 0, gulp = clamp((t - end - .04) / .26), smug = spring(t, end + .22, .25); inBed(0, b); // still midnight: the owner sleeps through all of it
+    kidBed.bat.set(9, .35); kidBed.face({ open: 0, mouth: -.3 });
     kitty.pose({ sit: 1, breath: b, sway: Math.sin(t * 5), curl: .5 + .5 * Math.sin(t * 7) }); kitty.root.position.set(1.12, .025, .75); kitty.root.rotation.set(0, .3, 0); kitty.root.scale.set(1.15, 1.15 * (1 + .05 * wobble(t, end + .1)), 1.15); kitty.eyes(t < end ? 1 : mix(1, .5, clamp(smug)));
     kitty.head.position.y += chew * .006; kitty.head.rotation.set(-.02 - .16 * Math.sin(gulp * Math.PI), .08, .1 * smug); kitty.bat.set(100, .9); kitty.ears.forEach((e, i) => e.rotation.x = chew * .06 + wobble(t, end + .1 + i * .05, 34) * .4); stump.visible = true;
     // the last of the cable goes in like spaghetti: down from the mouth, then along the rug, whipping as it shortens
@@ -225,6 +225,12 @@ const SHOTS = {
     kid.body.rotation.x = .2; for (const i of [0, 1]) kid.arm(i, -.6, 1.15 + .25 * Math.sin(t * 20 + i), .1); kid.head.rotation.set(-.15, 0, .08 * Math.sin(n * Math.PI)); kid.hair.scale.set(1, 1 + .1 * Math.sin(f * Math.PI), 1.06); kid.bat.set(t < hit ? 100 : 98); hop(kid, t, hit); kid.face({ open: 0, mouth: 1, lift: 1, talk: .85 });
     cost.show('-2%', [.95, 2.15, -4.0], (t - hit) / .9, .85);
     shoot([.25, 1.4, 4.2], [0, 1.3, -5], 40);
+  },
+  /** the best run of his life, straight past the man who ran out */
+  lasts(t, d) {
+    statue(t); const x = -5.0 + t * 2.75, n = 2 + (x + 5) / .42, f = n % 1; kid.steps(holds(0, .42, 40), n, .9); kid.root.position.set(x, Math.sin(f * Math.PI) * .09, 1.12); kid.root.rotation.y = Math.PI / 2 - .5; kid.body.rotation.x = .16;
+    for (const i of [0, 1]) kid.arm(i, -.5, 1.2 + .25 * Math.sin(t * 20 + i), .1); kid.head.rotation.set(-.12, .1, .09 * Math.sin(n * Math.PI)); kid.hair.scale.y = 1 + .1 * Math.sin(f * Math.PI); kid.bat.set(98); kid.face({ open: 0, mouth: 1, lift: 1, talk: .85 });
+    shoot([x + 1.25, 1.75, 5.7], [x + .35, 1.25, 0], 42);
   },
   stop(t, d) {
     const halt = .62, go = clamp(t / halt), x = mix(2.5, 4.45, go), n = 2 + (x - 1.5) / .42, see = spring(t, halt + .12, .35), sad = spring(t, halt + .5, .5); if (t < halt) { kid.steps(holds(1.1, .42, 16), n, .9); kid.root.position.set(x, Math.sin(n % 1 * Math.PI) * .07, .35); } else stand(kid, x + .12 * (1 - out((t - halt) / .3)) - .06, .35);
@@ -372,16 +378,20 @@ const FLAT = {
     for (const [grow, col] of [[8, '#3a1f2b'], [0, '#fffaf0']]) { g.fillStyle = col; for (let i = 0; i < 34; i++) { const u = i / 34 * Math.PI * 2, c = Math.cos(u), e = Math.sin(u), m = Math.max(Math.abs(c), Math.abs(e)), rr = 74 + (i * 29 % 5) * 9 + Math.sin(t * 5 + i) * 5; g.beginPath(); g.arc(W / 2 + c / m * (W / 2 + 22), H / 2 + e / m * (H / 2 + 22), rr + grow, 0, 7); g.fill(); } }
   },
   /** the rule: the hand that squeezes, gives */
-  rule(t, d) {
-    const g = pen, sq = spring(t, 1.45, .35), k = ramp(t, 1.6, 2.5), bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f0a267'); bg.addColorStop(1, '#d9694c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  rule(t, d) { this.grip(t, { at: 1.45, a: [60, 30], b: [20, 50], sleeve: ['#8c3f4d', '#6d2d3b'], sky: ['#f0a267', '#d9694c'] }); },
+  /** the loophole: a friend squeezes, and your own hand just hangs there */
+  whatif(t, d) { this.grip(t + 1.0, { at: 1.3, a: [60, 55], b: [42, 47], sleeve: ['#4f8fc0', '#36698f'], sky: ['#8f78b8', '#54437f'], limp: 1 }); },
+  grip(t, { at, a, b, sleeve, sky, limp }) {
+    const g = pen, sq = spring(t, at, .35), k = ramp(t, at + .15, at + (limp ? .75 : 1.05)), bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, sky[0]); bg.addColorStop(1, sky[1]); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     g.fillStyle = 'rgba(255,255,255,.1)'; [[120, 200, 90], [610, 330, 60], [90, 1010, 70], [620, 1100, 110]].forEach(([x, y, r], i) => { g.beginPath(); g.arc(x, y + Math.sin(t * 1.4 + i) * 12, r, 0, 7); g.fill(); }); g.lineJoin = g.lineCap = 'round'; const INK = '#3a1f2b';
     const meter = (x, n, s) => { const c = n <= 15 ? '#ff4d4d' : n <= 45 ? '#ffb52e' : '#37d67a'; g.save(); g.translate(x, 330); g.scale(s, s); g.lineWidth = 9; g.strokeStyle = INK; g.fillStyle = '#3a3550'; g.beginPath(); g.roundRect(112, -26, 26, 52, 9); g.fill(); g.stroke(); g.beginPath(); g.roundRect(-122, -74, 240, 148, 32); g.fill(); g.stroke(); g.save(); g.fillStyle = '#1c1530'; g.beginPath(); g.roundRect(-106, -58, 208, 116, 20); g.fill(); g.clip(); g.fillStyle = c; g.globalAlpha = .55; g.fillRect(-106, -58, 208 * n / 100, 116); g.restore(); g.font = '900 74px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 12; g.strokeText(Math.round(n) + '%', -2, 5); g.fillStyle = '#fff'; g.fillText(Math.round(n) + '%', -2, 5); g.restore(); };
-    const e1 = spring(t, 0, .4), e2 = spring(t, .1, .4), bob = k > 0 && k < 1 ? Math.abs(Math.sin(k * 30)) * .06 : 0; meter(180, mix(60, 30, k), e1); meter(540, mix(20, 50, k), e2 * (1 + bob));
+    const e1 = spring(t, 0, .4), e2 = spring(t, .1, .4), bob = k > 0 && k < 1 ? Math.abs(Math.sin(k * 30)) * .06 : 0; meter(180, mix(...a, k), e1); meter(540, mix(...b, k), e2 * (1 + bob));
     const arm = (side, sleeve, dark, skin, x, s) => { g.save(); g.translate(x, 660); g.scale(side * s, s); g.lineWidth = 11; g.strokeStyle = INK; g.fillStyle = sleeve; g.beginPath(); g.moveTo(-460, -66); g.lineTo(-120, -58); g.lineTo(-120, 62); g.lineTo(-460, 78); g.closePath(); g.fill(); g.stroke(); g.fillStyle = dark; g.fillRect(-452, 38, 330, 26); g.fillStyle = sleeve; g.beginPath(); g.roundRect(-140, -74, 48, 152, 20); g.fill(); g.stroke(); g.fillStyle = skin; g.beginPath(); g.roundRect(-94, -62, 122, 126, 52); g.fill(); g.stroke(); g.restore(); };
-    const inL = mix(-330, 0, out(t / .45)), inR = mix(330, 0, out((t - .08) / .45)), press = 1 + .1 * sq + .04 * wobble(t, 1.45);
-    arm(-1, '#f6b83a', '#d99a22', '#e9b27e', W / 2 + 28 + inR, 1); arm(1, '#8c3f4d', '#6d2d3b', '#eec09a', W / 2 + 26 + inL, press); // the giving hand lies on top
+    const inL = mix(-330, 0, out(t / .45)), inR = mix(330, 0, out((t - .08) / .45)), press = 1 + .1 * sq + .04 * wobble(t, at);
+    if (limp) for (let i = 0; i < 4; i++) { g.save(); g.translate(W / 2 - 22 + i * 27, 700); g.rotate(.1 + Math.sin(t * 7 + i * .5) * .07); g.fillStyle = '#e9b27e'; g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.roundRect(-13, 0, 27, 78 - Math.abs(i - 1.3) * 8, 14); g.fill(); g.stroke(); g.restore(); } // fingers that hold nothing
+    arm(-1, '#f6b83a', '#d99a22', '#e9b27e', W / 2 + 28 + inR, 1); arm(1, ...sleeve, '#eec09a', W / 2 + 26 + inL, press); // the giving hand lies on top
     g.save(); g.translate(W / 2 + 26 + inL, 660); g.scale(press, press); g.fillStyle = '#eec09a'; g.strokeStyle = INK; g.lineWidth = 10; for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(4 + (1 - sq) * 10, -58 + i * 30, 62 - 14 * sq, 28, 14); g.fill(); g.stroke(); } g.restore();
-    if (sq > .1) for (let i = 0; i < 3; i++) { const p = clamp((t - 1.45 - i * .09) / .5); if (p > 0 && p < 1) { g.globalAlpha = 1 - p; g.strokeStyle = '#d8ffe6'; g.lineWidth = 9; g.beginPath(); g.ellipse(W / 2 + 26, 660, 110 + 130 * out(p), 96 + 110 * out(p), 0, 0, 7); g.stroke(); g.globalAlpha = 1; } }
+    if (sq > .1) for (let i = 0; i < 3; i++) { const p = clamp((t - at - i * .09) / .5); if (p > 0 && p < 1) { g.globalAlpha = 1 - p; g.strokeStyle = '#d8ffe6'; g.lineWidth = 9; g.beginPath(); g.ellipse(W / 2 + 26, 660, 110 + 130 * out(p), 96 + 110 * out(p), 0, 0, 7); g.stroke(); g.globalAlpha = 1; } }
     if (k > 0 && k < 1) for (let i = 0; i < 9; i++) { const p = (t * 1.5 + i / 9) % 1, x = mix(70, 650, p), y = 660 - Math.sin(p * Math.PI) * 120 + Math.sin(i * 3 + t * 6) * 12; g.fillStyle = '#9dffc4'; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 15 * Math.sin(p * Math.PI) + 3, 0, 7); g.stroke(); g.fill(); }
   },
 };
@@ -389,18 +399,18 @@ const FLAT = {
 // ---------- captions: three or so words at a time, the spoken one lit ----------
 const CAPS = T.lines.flatMap(l => { const o = []; let c = []; l.words.forEach((w, i) => { c.push(w); const chars = c.reduce((n, q) => n + q[0].length + 1, 0), next = l.words[i + 1]; if (/[.,!?]$/.test(w[0]) || c.length === 4 || !next || chars + next[0].length > 17) { o.push(c); c = []; } }); return o.map((c, i) => ({ words: c, from: c[0][1] - .04, to: o[i + 1] ? o[i + 1][0][1] - .04 : Math.max(l.end, c.at(-1)[2]) + .22 })); });
 for (const { start } of CUTS) for (const c of CAPS) { if (Math.abs(c.from - start) < .12) c.from = start; if (Math.abs(c.to - start) < .12) c.to = start; } // a cut and its caption change on the same frame
-const CAP_Y = { hundred: 960, rule: 980 };
+const CAP_Y = { hundred: 960, rule: 980, whatif: 980 };
 function caption(t, id) {
   const c = CAPS.find(c => t >= c.from && t < c.to); if (!c) return; const g = pen, s = .86 + .14 * pop((t - c.from) / .22), y = CAP_Y[id] ?? 1022; g.save(); g.translate(W / 2, y); g.scale(s, s); g.textBaseline = 'middle'; g.textAlign = 'left'; g.lineJoin = 'round';
-  let size = 64; const text = c.words.map(w => w[0].toUpperCase().replace(/[.,]$/, '')), fit = () => { g.font = `900 ${size}px Inter, sans-serif`; return g.measureText(text.join(' ')).width; }; while (fit() > W - 110) size -= 2; let x = -fit() / 2; const gap = g.measureText(' ').width;
-  g.shadowColor = 'rgba(30,12,30,.35)'; g.shadowOffsetY = 5; g.strokeStyle = '#2a1524'; g.lineWidth = 17; const at = []; for (const w of text) { g.strokeText(w, x, 0); at.push(x); x += g.measureText(w).width + gap; } g.shadowColor = 'transparent';
-  text.forEach((w, i) => { const on = t >= c.words[i][1] - .03 && t < (c.words[i + 1]?.[1] ?? 1e9) - .03; g.fillStyle = on ? '#ffd23f' : '#fff'; g.fillText(w, at[i], 0); }); g.restore();
+  let size = CALM ? 48 : 64; const text = c.words.map(w => (CALM ? w[0] : w[0].toUpperCase()).replace(/[.,]$/, '')), fit = () => { g.font = `900 ${size}px Inter, sans-serif`; return g.measureText(text.join(' ')).width; }; while (fit() > W - 110) size -= 2; let x = -fit() / 2; const gap = g.measureText(' ').width;
+  g.shadowColor = 'rgba(30,12,30,.35)'; g.shadowOffsetY = 5; g.strokeStyle = '#2a1524'; g.lineWidth = CALM ? 12 : 17; const at = []; for (const w of text) { g.strokeText(w, x, 0); at.push(x); x += g.measureText(w).width + gap; } g.shadowColor = 'transparent';
+  text.forEach((w, i) => { const on = t >= c.words[i][1] - .03 && t < (c.words[i + 1]?.[1] ?? 1e9) - .03; g.fillStyle = on && !CALM ? '#ffd23f' : '#fff'; g.fillText(w, at[i], 0); }); g.restore();
 }
 
 const PLACE = { cast: hall, sleep: room, phone: room, stretch: room, nine: room, night: room, ate: room, newcharger: room, eyes: room, school, loose: school, rundown: school, fives: hall, yawns: hall, full: hall };
 /** when each shot happens: morning unless it is listed here */
-const HOUR = Object.fromEntries([['afternoon', ['rundown', 'stop', 'waves', 'one', 'guilt', 'refuse', 'pull', 'squeeze', 'refill', 'giveback', 'empty']], ['dusk', ['dusk', 'look3', 'waveback', 'hand1', 'hand2', 'chain', 'pulse', 'even']]].flatMap(([h, ids]) => ids.map(id => [id, h])));
-const DARK = new Set(['night', 'newcharger', 'eyes']), BENCH = new Set(['bench', 'clasp', 'up', 'down', 'waves', 'one', 'guilt', 'refuse', 'pull', 'squeeze', 'refill']), LINED = new Set(['chain', 'pulse', 'even']);
+const HOUR = Object.fromEntries([['afternoon', ['rundown', 'lasts', 'stop', 'waves', 'one', 'guilt', 'refuse', 'pull', 'squeeze', 'refill', 'giveback', 'empty']], ['dusk', ['dusk', 'look3', 'waveback', 'hand1', 'hand2', 'chain', 'pulse', 'even']]].flatMap(([h, ids]) => ids.map(id => [id, h])));
+const DARK = new Set(['night', 'ate', 'newcharger', 'eyes']), BENCH = new Set(['bench', 'clasp', 'up', 'down', 'waves', 'one', 'guilt', 'refuse', 'pull', 'squeeze', 'refill']), LINED = new Set(['chain', 'pulse', 'even']);
 const PLACE_ALL = Object.fromEntries(CUTS.map(c => [c.id, 1])); // checking shots carry no captions
 const everyone = [kid, grandpa, neighbor, kidBed, busman, ...friends];
 window.seek = t => {
@@ -411,7 +421,7 @@ window.seek = t => {
     for (const m of [catCable, catPlug, noodle, stump, gulpBall, glow, cost.s, bubble, nightCable, nightPlug, holdCable, ring, ...sparks, ...beads, ...burst]) m.visible = false;
     for (const c of everyone) { c.root.visible = false; c.root.rotation.set(0, 0, 0); c.root.scale.set(1, 1, 1); c.body.rotation.set(0, 0, 0); c.body.scale.set(1, 1, 1); c.head.rotation.set(0, 0, 0); c.hair.scale.set(1, 1, 1); c.bat.root.scale.set(1, 1, 1); c.arms.forEach(a => { a.hand.scale.set(1, 1, 1); a.hand.rotation.set(0, 0, 0); a.fingers.visible = true; }); }
     kidBed.root.visible = true; if (set !== room) { set.add(kid.root); set.add(cost.s); } for (const c of friends) (set === hall ? hall : street).add(c.root); beads.forEach(m => { room.add(m); m.scale.setScalar(1); });
-    kid.root.visible = set !== room && !['zero', 'waves', 'one', 'yawns', 'cast'].includes(id); grandpa.root.visible = BENCH.has(id) || LINED.has(id) || id === 'hand1' || id === 'hand2'; busman.root.visible = pigeon.visible = LINED.has(id) || ['zero', 'tiptoe'].includes(id); neighbor.root.visible = LINED.has(id) || ['wave', 'four', 'dusk', 'look3', 'waveback', 'hand2'].includes(id); friends.forEach(c => c.root.visible = set === hall || LINED.has(id) || id === 'giveback' || id === 'empty');
+    kid.root.visible = set !== room && !['zero', 'waves', 'one', 'yawns', 'cast'].includes(id); grandpa.root.visible = BENCH.has(id) || LINED.has(id) || id === 'hand1' || id === 'hand2'; busman.root.visible = pigeon.visible = LINED.has(id) || ['zero', 'tiptoe', 'lasts'].includes(id); neighbor.root.visible = LINED.has(id) || ['wave', 'four', 'dusk', 'look3', 'waveback', 'hand2'].includes(id); friends.forEach(c => c.root.visible = set === hall || LINED.has(id) || id === 'giveback' || id === 'empty');
     neighbor.bat.set(id === 'wave' || id === 'four' ? 88 : 84); phone.position.set(.12, .6, .06); phone.rotation.set(-.12, .3, 0); homeDoor.rotation.y = 0; schoolDoors.forEach(g => g.rotation.y = 0); kitty.eyes(0);
     const dark = DARK.has(id); kitty.root.visible = ['ate', 'night', 'eyes'].includes(id); kitty.bat.root.visible = id === 'ate'; if (id === 'night') for (const m of [nightCable, nightPlug]) m.visible = true;
     sunR.intensity = dark ? 1.25 : 3.1; sunR.color.set(dark ? 0xb4c8ff : 0xffd9a0); sunR.fill.intensity = dark ? .3 : .75; sunR.fill.color.set(dark ? 0x9ab4ff : 0xffe2c4); sunR.sky.intensity = dark ? 1 : 1.35; sunR.sky.color.set(dark ? 0x93a6f0 : 0xb9cdf5); sunR.sky.groundColor.set(dark ? 0x46457e : 0x7a4a3a); pane.material.map = dark ? midnight : morning; phoneScreen.material.map = dark ? phoneNight : phoneDay; shade.material.emissiveIntensity = dark ? 0 : .5;
@@ -420,6 +430,7 @@ window.seek = t => {
     boil.value = Math.floor(t * 8) % 5;
     SHOTS[id](u, s.dur); renderer.render(set, cam); pen.globalCompositeOperation = 'source-over'; pen.drawImage(renderer.domElement, 0, 0, W, H);
   }
+  if (CALM) { pen.filter = 'saturate(.76) contrast(1.07)'; pen.drawImage(pen.canvas, 0, 0, W, H); pen.filter = 'none'; }
   pen.globalCompositeOperation = 'soft-light'; pen.globalAlpha = .3; pen.drawImage(paper, 0, 0); pen.globalAlpha = 1; pen.globalCompositeOperation = 'source-over'; pen.fillStyle = vig; pen.fillRect(0, 0, W, H);
   if (id in PLACE_ALL) caption(t, id);
 };

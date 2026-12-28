@@ -31,6 +31,7 @@ Every mistake found so far, turned into a rule. Check each shot at full size aga
 
 **Text and story**
 - No picture gives away a number or twist before the narrator does.
+- A shot stays in the hour of its sentence: what happened "at midnight" is dark until the sentence ends.
 - Clocks, light and window agree on the time of day, and the light moves on as the day does (morning, after school, dusk).
 - People are where they would be at that hour: after school, friends are on the street, not in the hall.
 - Doors, beds and tables fit the people who use them.

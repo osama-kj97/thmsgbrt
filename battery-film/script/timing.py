@@ -8,8 +8,8 @@ LINES = [l for _, ls in ns["S"] for l in ls]; VOICE, RATE = ns["VOICE"], ns["RAT
 # the shots of each line: (id, the word it cuts on, seconds after that word)
 SHOTS = [[("sleep", 0), ("phone", 7)], [("stretch", 0), ("hundred", 4)], [("nine", 0)], [("night", 0), ("ate", 8)],
  [("door", 0), ("steps", 4), ("wave", 7), ("four", 11)], [("zero", 0), ("tiptoe", 5)],
- [("bench", 0), ("clasp", 5), ("up", 7)], [("down", 0)], [("rule", 0)],
- [("school", 0), ("loose", 3)], [("fives", 0), ("yawns", 6)], [("full", 0), ("rundown", 3)],
+ [("bench", 0), ("clasp", 5), ("up", 7)], [("down", 0)], [("rule", 0)], [("whatif", 0)],
+ [("school", 0), ("loose", 3)], [("fives", 0), ("yawns", 6)], [("full", 0), ("rundown", 3)], [("lasts", 0)],
  [("stop", 0)], [("waves", 0)], [("one", 0)], [("guilt", 0)], [("refuse", 0)], [("pull", 0), ("squeeze", 8), ("refill", 12, .55)], [("giveback", 0), ("empty", 9, .12)],
  [("dusk", 0), ("look3", 7)], [("waveback", 0)], [("hand1", 0), ("hand2", 4), ("chain", 9)], [("pulse", 0)], [("even", 0)], [("newcharger", 0)], [("eyes", 0)]]
 def pcm(f): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", str(R), "-f", "s16le", "-"], capture_output=True, check=True).stdout, np.int16) / 32768

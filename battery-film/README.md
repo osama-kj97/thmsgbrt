@@ -16,5 +16,5 @@ While working:
     node render.mjs --from 0 --to 268       # only some frames, keeping the rest
 
 - `script/script.py`: the story, line by line. `script/ar/narration.txt`: the Arabic. `script/speak.py`: Arabic narration, offline and free
-- `src/kit.js`: characters, faces, hair, battery badge. `src/world.js`: sets, props, people. `src/shots.js`: the 44 shots and the captions
+- `src/kit.js`: characters, faces, hair, battery badge. `src/world.js`: sets, props, people. `src/shots.js`: the 46 shots and the captions
 - `CHECKLIST.md`: mistakes already made, checked on every shot. `MOTION.md`: what we learned from the reference, frame by frame

@@ -76,6 +76,9 @@ for k in range(10): at("up",.05+.072*D["up"]*k,pluck(60+[0,2,4,5,7,9,11,12,14,16
 for k in range(8): at("down",.1+k*.1,pluck(70-k*2,.25,12),.08)
 at("rule",.1,whoosh(.3),.25,-.4); at("rule",.2,whoosh(.3),.25,.4); at("rule",1.45,thud(),.45)
 for k in range(7): at("rule",1.65+k*.12,pluck(65+k*2,.25,12),.08)
+at("whatif",.3,thud(),.4)
+for k in range(4): at("whatif",.5+k*.12,pluck(67+k*3,.25,12),.08)
+for k in range(int(D["lasts"]/.153)): at("lasts",.08+k*.153,thud(),.2)
 for k in range(5): at("school",.05+k*.24,thud(),.2)
 at("loose",.34,boing(260,.5),.18); st=(D["fives"]-.35)/12
 for k in range(12): at("fives",.12+st*(k+.85),slap(),.42,-.3+k*.05); at("fives",.12+st*(k+.85)+.02,pluck(60+k*2,.18,16),.09)
